@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Ask how to set something up or why it isn't working. If you've found a bug, open an
-        [issue](https://github.com/audioly-music/sparestack/issues/new?template=bug_report.yml) instead.
+        [issue](https://github.com/naishaldev/sparestack/issues/new?template=bug_report.yml) instead.
   - type: input
     id: phone
     attributes:

@@ -8,13 +8,13 @@ SpareStack is a rebranded GPL-3.0 derivative. See [project provenance](PROVENANC
 
 The APK and desktop downloads require a SpareStack release. Until then, use the [build instructions](#building).
 
-[![Release](https://img.shields.io/github/v/release/audioly-music/sparestack?include_prereleases&label=release&color=2ea043)](https://github.com/audioly-music/sparestack/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/audioly-music/sparestack/build.yml?branch=main)](https://github.com/audioly-music/sparestack/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/naishaldev/sparestack?include_prereleases&label=release&color=2ea043)](https://github.com/naishaldev/sparestack/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/naishaldev/sparestack/build.yml?branch=main)](https://github.com/naishaldev/sparestack/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[Website](https://sparestack.example/) · [Video guides](https://sparestack.example/guides/) · [Download 1.2.0](https://github.com/audioly-music/sparestack/releases/tag/v1.2.0) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/audioly-music/sparestack/issues/new/choose)**
+**[Website](https://sparestack.example/) · [Video guides](https://sparestack.example/guides/) · [Download 1.2.0](https://github.com/naishaldev/sparestack/releases/tag/v1.2.0) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/naishaldev/sparestack/issues/new/choose)**
 
 That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. It can do more than
 hold a charge badly. **SpareStack turns an old Android phone into a self-hosted home server**:
@@ -73,24 +73,24 @@ temperature readings on phones with a battery charge gauge named `soc`, and disc
 drives on Android 11 and later. See the [release notes](docs/releases/v0.9.7-beta.md).
 
 **0.9.6.9 beta** fixes web hosting on Android devices that cannot resolve `localhost`
-when Caddy starts ([#44](https://github.com/audioly-music/sparestack/issues/44)).
+when Caddy starts ([#44](https://github.com/naishaldev/sparestack/issues/44)).
 **0.9.6.8 beta** adds four community modules: Vaultwarden (password manager), Syncthing (folder
 sync), aria2 (a light torrent client) and a Cloudflare solver for Prowlarr, with their address
 filter and RPC binding hardened.
 **0.9.6.6 beta** stops servers restarting in a loop on some Android 11 and 12 phones
-([#31](https://github.com/audioly-music/sparestack/issues/31)), lets 32-bit phones install apps
-again ([#28](https://github.com/audioly-music/sparestack/issues/28)) and shows USB drives in Files
-([#24](https://github.com/audioly-music/sparestack/issues/24)).
+([#31](https://github.com/naishaldev/sparestack/issues/31)), lets 32-bit phones install apps
+again ([#28](https://github.com/naishaldev/sparestack/issues/28)) and shows USB drives in Files
+([#24](https://github.com/naishaldev/sparestack/issues/24)).
 **0.9.6.5 beta** fixes local AI crashing on Android 17
-([#27](https://github.com/audioly-music/sparestack/issues/27)) and asks you to type "delete" before an
+([#27](https://github.com/naishaldev/sparestack/issues/27)) and asks you to type "delete" before an
 app's library is deleted. SpareStack Desktop no longer freezes after Unpair, and its Windows 11 virtual camera
 now shows up in Windows apps.
 **0.9.6.4 beta** shows whether an installed app really has an update (Update highlighted, Up to date,
 or Checking...), adds a "Check for updates" button and an "Update all" button that updates only the
 outdated apps, one by one, in both the dashboard and the Android app
-([#22](https://github.com/audioly-music/sparestack/pull/22)). It also finishes the Tailscale fix for phones that
-block the network interface list ([#17](https://github.com/audioly-music/sparestack/issues/17),
-[#20](https://github.com/audioly-music/sparestack/issues/20)): 0.9.6.2 still crashed on some of them. **0.9.6.2 beta** added the first fallback. **0.9.6.1 beta** calms the dashboard
+([#22](https://github.com/naishaldev/sparestack/pull/22)). It also finishes the Tailscale fix for phones that
+block the network interface list ([#17](https://github.com/naishaldev/sparestack/issues/17),
+[#20](https://github.com/naishaldev/sparestack/issues/20)): 0.9.6.2 still crashed on some of them. **0.9.6.2 beta** added the first fallback. **0.9.6.1 beta** calms the dashboard
 sidebar scrollbar and uses wide screens better. See the **[changelog](CHANGELOG.md)** for every
 release.
 
@@ -102,10 +102,10 @@ APK is larger. Apps and AI models download separately.
 
 | Phone | APK |
 |---|---|
-| Most phones, 64-bit ARM | [sparestack-1.2.0-arm64-v8a.apk](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-1.2.0-arm64-v8a.apk) |
-| Older 32-bit ARM phones | [sparestack-1.2.0-armeabi-v7a.apk](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-1.2.0-armeabi-v7a.apk) |
-| x86_64 emulators / compatible Chromebooks | [sparestack-1.2.0-x86_64.apk](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-1.2.0-x86_64.apk) |
-| Not sure; larger download | [sparestack-1.2.0-universal.apk](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-1.2.0-universal.apk) |
+| Most phones, 64-bit ARM | [sparestack-1.2.0-arm64-v8a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-arm64-v8a.apk) |
+| Older 32-bit ARM phones | [sparestack-1.2.0-armeabi-v7a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-armeabi-v7a.apk) |
+| x86_64 emulators / compatible Chromebooks | [sparestack-1.2.0-x86_64.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-x86_64.apk) |
+| Not sure; larger download | [sparestack-1.2.0-universal.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-universal.apk) |
 
 Open the APK on the phone and allow installation from your browser or file manager, or run:
 
@@ -113,7 +113,7 @@ Open the APK on the phone and allow installation from your browser or file manag
 adb install sparestack-1.2.0-arm64-v8a.apk
 ```
 
-Check APK downloads against [SHA256SUMS](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/SHA256SUMS).
+Check APK downloads against [SHA256SUMS](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/SHA256SUMS).
 Signed releases install over earlier signed releases and keep your apps and data.
 **Updating SpareStack:** dashboard → Settings → App updates. Android may ask for confirmation
 on the phone. **Updating installed server apps:** use their Update button in Apps or Modules.
@@ -126,12 +126,12 @@ it opens a local control page at `http://127.0.0.1:8891`.
 
 | Computer | 0.9.6 or newer download |
 |---|---|
-| Linux x86_64 | [sparestack-desktop-v1.2.0-linux-x86_64.tar.gz](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-x86_64.tar.gz) |
-| Linux ARM64 | [sparestack-desktop-v1.2.0-linux-aarch64.tar.gz](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-aarch64.tar.gz) |
-| Windows x86_64 | [sparestack-desktop-v1.2.0-windows-x86_64.zip](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-windows-x86_64.zip) |
-| macOS Intel + Apple Silicon | [sparestack-desktop-v1.2.0-macos-universal.tar.gz](https://github.com/audioly-music/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-macos-universal.tar.gz) |
+| Linux x86_64 | [sparestack-desktop-v1.2.0-linux-x86_64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-x86_64.tar.gz) |
+| Linux ARM64 | [sparestack-desktop-v1.2.0-linux-aarch64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-aarch64.tar.gz) |
+| Windows x86_64 | [sparestack-desktop-v1.2.0-windows-x86_64.zip](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-windows-x86_64.zip) |
+| macOS Intel + Apple Silicon | [sparestack-desktop-v1.2.0-macos-universal.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-macos-universal.tar.gz) |
 
-[All releases](https://github.com/audioly-music/sparestack/releases) ·
+[All releases](https://github.com/naishaldev/sparestack/releases) ·
 [Desktop setup and permissions](desktop/README.md) ·
 [Desktop protocol](docs/desktop-protocol.md)
 
@@ -717,7 +717,7 @@ See the [0.8.5 security review](docs/SECURITY-REVIEW-0.8.5.md),
 
 ## Building
 
-When you publish this source under your GitHub account, replace `audioly-music/sparestack` in the README and GitHub templates with your repository. The Pages workflow fills in the website’s links from its deployment settings. A custom app website can be set with `-PsparestackWebsite=https://your-site.example`.
+When you publish this source under your GitHub account, replace `naishaldev/sparestack` in the README and GitHub templates with your repository. The Pages workflow fills in the website’s links from its deployment settings. A custom app website can be set with `-PsparestackWebsite=https://your-site.example`.
 
 Needs JDK 17+, Go 1.23+ and the Android SDK with NDK r27+. Linux/macOS setup helpers install
 project-local tools (currently JDK 21, SDK 36 and NDK 30):
@@ -730,7 +730,7 @@ native/build-all.sh
 adb install app/build/outputs/apk/release/app-arm64-v8a-release.apk
 ```
 
-To enable dashboard downloads and update checks in a local build, pass `-PsparestackReleaseRepo=YOUR_GITHUB_audioly-music/sparestack`. GitHub Actions sets this from the repository running the build. The Android ID is `dev.sparestack`. Install it as a separate app.
+To enable dashboard downloads and update checks in a local build, pass `-PsparestackReleaseRepo=YOUR_GITHUB_naishaldev/sparestack`. GitHub Actions sets this from the repository running the build. The Android ID is `dev.sparestack`. Install it as a separate app.
 
 On Windows, `tools/dev.ps1` selects already-installed project-local tools. Native build scripts accept ABI
 arguments, for example `native/build-ffmpeg.sh arm64-v8a`. To sign with your own key, copy
@@ -773,11 +773,11 @@ The most useful contribution is trying it on a phone and reporting what happened
 model, Android version and the Diagnostics report (dashboard → Settings → Diagnostics; passwords, keys, tokens, public IP addresses, emails and device IDs are removed, but read it before you share it). [`tools/bench.py`](tools/bench.py) measures your device;
 emulator throughput is not evidence of real Wi-Fi performance.
 
-- 💬 [Ask a question](https://github.com/audioly-music/sparestack/discussions/categories/q-a) or chat in [GitHub Discussions](https://github.com/audioly-music/sparestack/discussions).
-- 🐛 [Report a bug](https://github.com/audioly-music/sparestack/issues/new?template=bug_report.yml).
-- 📱 [Share your phone](https://github.com/audioly-music/sparestack/discussions/categories/phones-benchmarks).
-- 📦 [Request a module](https://github.com/audioly-music/sparestack/discussions/categories/module-requests), or upvote an existing request.
-- 💡 [Suggest a feature](https://github.com/audioly-music/sparestack/issues/new?template=feature_request.yml).
+- 💬 [Ask a question](https://github.com/naishaldev/sparestack/discussions/categories/q-a) or chat in [GitHub Discussions](https://github.com/naishaldev/sparestack/discussions).
+- 🐛 [Report a bug](https://github.com/naishaldev/sparestack/issues/new?template=bug_report.yml).
+- 📱 [Share your phone](https://github.com/naishaldev/sparestack/discussions/categories/phones-benchmarks).
+- 📦 [Request a module](https://github.com/naishaldev/sparestack/discussions/categories/module-requests), or upvote an existing request.
+- 💡 [Suggest a feature](https://github.com/naishaldev/sparestack/issues/new?template=feature_request.yml).
 - 🛠️ Add apps to [`apps.json`](app/src/main/assets/apps.json), fix a bug or improve the docs.
   Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 

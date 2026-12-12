@@ -13,7 +13,7 @@ dynamic colors and app lock.
    phone's dashboard port (8800 by default).
 2. In MacroPads, tap the computer icon, then **Pair a computer**.
 3. Install SpareStack Desktop from
-   [SpareStack releases](https://github.com/audioly-music/sparestack/releases).
+   [SpareStack releases](https://github.com/naishaldev/sparestack/releases).
 4. Run the command shown on the phone, for example:
 
    ```sh

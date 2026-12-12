@@ -16,7 +16,7 @@ format is in [`docs/desktop-protocol.md`](../docs/desktop-protocol.md).
 ## Install
 
 Download `sparestack-desktop-<version>-<platform>` from the
-[GitHub releases](https://github.com/audioly-music/sparestack/releases) page (Linux x86_64/aarch64
+[GitHub releases](https://github.com/naishaldev/sparestack/releases) page (Linux x86_64/aarch64
 static, Windows x86_64, macOS universal) and unpack it. On Linux/macOS:
 
 ```sh
