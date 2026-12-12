@@ -1,0 +1,12 @@
+{
+  "captured": "2026-11-25",
+  "source": "Local dashboard mock; demo data, not hardware measurements",
+  "sizes": [
+    "1440x900",
+    "390x844"
+  ],
+  "missingDashboardPages": [
+    "pipelines"
+  ],
+  "videos": "Actual CDP screencast frames encoded by Chrome MediaRecorder at 1280x800, 30 fps"
+}

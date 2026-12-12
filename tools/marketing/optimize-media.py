@@ -1,0 +1,20 @@
+"""Optimize captured images for the site. Needs Pillow."""
+from pathlib import Path
+from PIL import Image
+import shutil
+
+media = Path('site/media')
+docs = Path('docs/screenshots')
+for source in media.glob('dashboard-*.png'):
+    Image.open(source).convert('RGB').save(source.with_suffix('.webp'), quality=86, method=6)
+for source, target in [('overview', 'overview-dark'), ('files', 'files-dark'),
+                       ('terminal', 'terminal-dark'), ('deploys', 'deploys-dark'),
+                       ('ai', 'ai-dark'), ('cluster', 'cluster-dark'),
+                       ('overview-light', 'overview-light'), ('customize', 'customize'),
+                       ('modules', 'modules-dark')]:
+    original = media / f'dashboard-{source}.png'
+    if original.exists():
+        shutil.copyfile(original, docs / f'dashboard-{target}.png')
+for source in media.glob('dashboard-*.png'):
+    source.unlink()
+print('WebP site images and README PNGs updated; capture intermediates removed.')
