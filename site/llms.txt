@@ -5,14 +5,14 @@
 Requires Android 8+. 64-bit recommended; Immich and local llama.cpp need 64-bit. Dashboard: port 8800. SpareStack Desktop is a separate Rust companion for webcam and MacroPads actions on Linux, Windows and macOS.
 
 ## Website
-- [Home](https://sparestack.example/): features, download links and setup.
-- [Desktop webcam](https://sparestack.example/desktop/): Linux v4l2loopback, experimental Windows 11 camera, OBS on all platforms.
-- [MacroPads](https://sparestack.example/macropads/): Android stream deck alternative and pairing.
-- [Dock mode](https://sparestack.example/dock/): five-face standby clock and server tiles.
-- [Mail server](https://sparestack.example/mail/): Stalwart on the phone, DNS records, and the port 25 caveat.
-- [FAQ](https://sparestack.example/faq/): requirements, ports, privacy and limitations.
-- [Phone vs Raspberry Pi](https://sparestack.example/compare/): hardware trade-offs.
-- [Full project facts](https://sparestack.example/llms-full.txt): features, setup and FAQ in plain text.
+- [Home](https://sparestack.naishaldave.com/): features, download links and setup.
+- [Desktop webcam](https://sparestack.naishaldave.com/desktop/): Linux v4l2loopback, experimental Windows 11 camera, OBS on all platforms.
+- [MacroPads](https://sparestack.naishaldave.com/macropads/): Android stream deck alternative and pairing.
+- [Dock mode](https://sparestack.naishaldave.com/dock/): five-face standby clock and server tiles.
+- [Mail server](https://sparestack.naishaldave.com/mail/): Stalwart on the phone, DNS records, and the port 25 caveat.
+- [FAQ](https://sparestack.naishaldave.com/faq/): requirements, ports, privacy and limitations.
+- [Phone vs Raspberry Pi](https://sparestack.naishaldave.com/compare/): hardware trade-offs.
+- [Full project facts](https://sparestack.naishaldave.com/llms-full.txt): features, setup and FAQ in plain text.
 
 ## Authoritative project sources
 - [Source and README](https://github.com/OWNER/sparestack): code and build instructions.
@@ -32,19 +32,19 @@ Dashboard images contain demo data, not device benchmarks. New in 0.9.6.5: local
 
 ## Video guides
 
-- [All video guides](https://sparestack.example/guides/): Browse setup videos by task, with written steps and requirements.
-- [Set up SpareStack on an old phone](https://sparestack.example/guides/getting-started/): Install the APK, start the server, and open the dashboard from your computer.
-- [Install apps and choose where their data lives](https://sparestack.example/guides/apps/): Install Jellyfin or any app from the library, see what it needs in memory and CPU, and move its library to an SD card or USB drive.
-- [Reach your server from anywhere](https://sparestack.example/guides/remote-access/): Private access with Tailscale, or publish a site to the internet with a Cloudflare Tunnel, without opening ports on your router.
-- [Automate movies and TV with Radarr, Sonarr and Jellyseerr](https://sparestack.example/guides/media-automation/): Install the media apps, request a movie in Jellyseerr, and watch it reach Radarr, qBittorrent and Jellyfin.
-- [Use the phone as a NAS](https://sparestack.example/guides/files/): Browse, upload, download and share files in the browser, and reach them over SFTP.
-- [Install other Linux software with apk](https://sparestack.example/guides/alpine-packages/): Open the terminal, choose Alpine Linux and install packages such as git, Python or ffmpeg.
-- [Deploy a website or app from GitHub](https://sparestack.example/guides/deploy/): Point a deployment at a repository, watch the build pipeline, and redeploy on every push with a deploy hook.
-- [Use your own domain](https://sparestack.example/guides/domains/): Add a domain and prove you own it, keep dynamic DNS up to date, and limit who can reach your sites with the firewall.
-- [Run your own mail server](https://sparestack.example/guides/mail/): Install Stalwart, follow the setup, copy the DNS records it shows, and add mailboxes.
-- [Run a local AI model on the phone](https://sparestack.example/guides/ai/): Download a model, chat with it, and use the OpenAI-compatible API from your other apps.
-- [Customize the dashboard: layouts, themes and fonts](https://sparestack.example/guides/customize/): all six layouts, 13 themes, fonts and presets, in two videos.
-- [Let Claude, Cursor or VS Code manage the server](https://sparestack.example/guides/mcp/): Turn on the MCP server, copy the connection settings, and decide which tools assistants may use.
-- [Pair SpareStack Desktop: MacroPads and the phone webcam](https://sparestack.example/guides/desktop/): Pair your computer with a six-digit code, build a button deck, and use the phone as a webcam.
-- [Share the phone's internet with a Wi-Fi repeater](https://sparestack.example/guides/wifi-repeater/): Start the repeater network, then join it from a laptop or phone with the QR code and proxy settings.
-- [Block ads on every device with AdGuard Home](https://sparestack.example/guides/adguard/): Install AdGuard Home, sign in, and point your devices or tailnet at the phone for DNS.
+- [All video guides](https://sparestack.naishaldave.com/guides/): Browse setup videos by task, with written steps and requirements.
+- [Set up SpareStack on an old phone](https://sparestack.naishaldave.com/guides/getting-started/): Install the APK, start the server, and open the dashboard from your computer.
+- [Install apps and choose where their data lives](https://sparestack.naishaldave.com/guides/apps/): Install Jellyfin or any app from the library, see what it needs in memory and CPU, and move its library to an SD card or USB drive.
+- [Reach your server from anywhere](https://sparestack.naishaldave.com/guides/remote-access/): Private access with Tailscale, or publish a site to the internet with a Cloudflare Tunnel, without opening ports on your router.
+- [Automate movies and TV with Radarr, Sonarr and Jellyseerr](https://sparestack.naishaldave.com/guides/media-automation/): Install the media apps, request a movie in Jellyseerr, and watch it reach Radarr, qBittorrent and Jellyfin.
+- [Use the phone as a NAS](https://sparestack.naishaldave.com/guides/files/): Browse, upload, download and share files in the browser, and reach them over SFTP.
+- [Install other Linux software with apk](https://sparestack.naishaldave.com/guides/alpine-packages/): Open the terminal, choose Alpine Linux and install packages such as git, Python or ffmpeg.
+- [Deploy a website or app from GitHub](https://sparestack.naishaldave.com/guides/deploy/): Point a deployment at a repository, watch the build pipeline, and redeploy on every push with a deploy hook.
+- [Use your own domain](https://sparestack.naishaldave.com/guides/domains/): Add a domain and prove you own it, keep dynamic DNS up to date, and limit who can reach your sites with the firewall.
+- [Run your own mail server](https://sparestack.naishaldave.com/guides/mail/): Install Stalwart, follow the setup, copy the DNS records it shows, and add mailboxes.
+- [Run a local AI model on the phone](https://sparestack.naishaldave.com/guides/ai/): Download a model, chat with it, and use the OpenAI-compatible API from your other apps.
+- [Customize the dashboard: layouts, themes and fonts](https://sparestack.naishaldave.com/guides/customize/): all six layouts, 13 themes, fonts and presets, in two videos.
+- [Let Claude, Cursor or VS Code manage the server](https://sparestack.naishaldave.com/guides/mcp/): Turn on the MCP server, copy the connection settings, and decide which tools assistants may use.
+- [Pair SpareStack Desktop: MacroPads and the phone webcam](https://sparestack.naishaldave.com/guides/desktop/): Pair your computer with a six-digit code, build a button deck, and use the phone as a webcam.
+- [Share the phone's internet with a Wi-Fi repeater](https://sparestack.naishaldave.com/guides/wifi-repeater/): Start the repeater network, then join it from a laptop or phone with the QR code and proxy settings.
+- [Block ads on every device with AdGuard Home](https://sparestack.naishaldave.com/guides/adguard/): Install AdGuard Home, sign in, and point your devices or tailnet at the phone for DNS.

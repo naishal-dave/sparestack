@@ -249,7 +249,7 @@
     <string name="settings_about">About</string>
     <string name="settings_updates">App updates</string>
     <string name="settings_updates_body">Check for an update or install an APK</string>
-    <string name="settings_version">SpareStack %1$s\nYour old phone, now a home server.</string>
+    <string name="settings_version">SpareStack %1$s\nMaintained by Naishal Dave</string>
     <string name="settings_burn_in_on_body">An untouched Overview turns into a dim clock that moves every minute</string>
     <string name="settings_burn_in_off_body">Off: the Overview stays as it is while the screen is on</string>
     <string name="settings_minutes_short">%1$d min</string>

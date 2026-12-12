@@ -28,4 +28,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://sparestack.example/sitemap.xml
+Sitemap: https://sparestack.naishaldave.com/sitemap.xml

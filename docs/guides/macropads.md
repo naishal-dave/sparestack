@@ -1,6 +1,6 @@
 # MacroPads and Desktop webcam
 
-**Video:** [Watch the setup on the SpareStack website](https://sparestack.example/guides/desktop/)
+**Video:** [Watch the setup on the SpareStack website](https://sparestack.naishaldave.com/guides/desktop/)
 
 MacroPads turns your phone into a deck of custom buttons for your computers. Open
 **Tools → MacroPads** in SpareStack. The deck fills the screen, works in portrait or

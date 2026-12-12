@@ -1,5 +1,7 @@
 # SpareStack Desktop
 
+SpareStack Desktop is maintained by [Naishal Dave](https://github.com/naishaldev).
+
 A small companion program (one static binary, about 1 MB, no runtime, no async framework) that
 connects your computer to your SpareStack phone:
 

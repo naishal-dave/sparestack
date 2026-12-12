@@ -50,9 +50,7 @@ android {
         buildConfigField("String", "RELEASE_REPO", "\"$releaseRepo\"")
         val website = providers.gradleProperty("sparestackWebsite")
             .orElse(providers.environmentVariable("SPARESTACK_WEBSITE"))
-            .getOrElse(releaseRepo.takeIf { it.isNotEmpty() }?.let {
-                "https://${it.substringBefore('/').lowercase()}.github.io/${it.substringAfter('/')}"
-            }.orEmpty()).trimEnd('/')
+            .getOrElse("https://sparestack.naishaldave.com").trimEnd('/')
         require(website.isEmpty() || website.matches(Regex("https://[A-Za-z0-9.-]+(?:/[A-Za-z0-9_.-]+)*"))) {
             "sparestackWebsite must be an HTTPS site URL"
         }
@@ -61,9 +59,9 @@ android {
         applicationId = if (providers.gradleProperty("cameraTest").orNull == "true") "dev.sparestack.cameratest" else "dev.sparestack"
         minSdk = 26
         targetSdk = 36
-        // Reserve ten Android version codes per release (1.2.1 = 12010, 0.9.9 = 9090).
-        versionCode = 12010
-        versionName = "1.2.1"
+        // Reserve ten Android version codes per release (1.2.2 = 12020, 0.9.9 = 9090).
+        versionCode = 12020
+        versionName = "1.2.2"
         testInstrumentationRunner = "dev.sparestack.CameraHardwareTest"
     }
 

@@ -17,7 +17,7 @@ function rewrite(dir) {
     }
     if (!/\.(?:html|js|css|xml|txt|webmanifest)$/.test(file)) continue;
     const source = fs.readFileSync(file, 'utf8');
-    const deployed = source.replaceAll('https://sparestack.example', origin)
+    const deployed = source.replaceAll('https://sparestack.naishaldave.com', origin)
       .replaceAll('OWNER/sparestack', repo)
       .replace(/(\b(?:href|src|poster|srcset)="|"(?:src|start_url|scope|id)"\s*:\s*"|url\(["']?)\/(?!\/)/g, `$1${base}/`);
     if (deployed !== source) fs.writeFileSync(file, deployed);

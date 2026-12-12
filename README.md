@@ -4,7 +4,7 @@
 
 # SpareStack: turn an old Android phone into a home server
 
-SpareStack is a rebranded GPL-3.0 derivative. See [project provenance](PROVENANCE.md).
+SpareStack is maintained by [Naishal Dave](https://github.com/naishaldev). See [project provenance](PROVENANCE.md) and the [GPL-3.0 license](LICENSE).
 
 The APK and desktop downloads require a SpareStack release. Until then, use the [build instructions](#building).
 
@@ -14,7 +14,7 @@ The APK and desktop downloads require a SpareStack release. Until then, use the 
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[Website](https://sparestack.example/) · [Video guides](https://sparestack.example/guides/) · [Download 1.2.0](https://github.com/naishaldev/sparestack/releases/tag/v1.2.0) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/naishaldev/sparestack/issues/new/choose)**
+**[Website](https://sparestack.naishaldave.com/) · [Video guides](https://sparestack.naishaldave.com/guides/) · [Download 1.2.0](https://github.com/naishaldev/sparestack/releases/tag/v1.2.0) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/naishaldev/sparestack/issues/new/choose)**
 
 That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. It can do more than
 hold a charge badly. **SpareStack turns an old Android phone into a self-hosted home server**:
@@ -22,7 +22,7 @@ Jellyfin, a NAS for USB drives and microSD cards, photo backup, web apps, local 
 automation. Install one APK, start the server, open the web dashboard. **No root or Termux.**
 
 Since **0.9.6**, it also earns its place on the desk: a standby clock, a MacroPads button
-deck and a wireless webcam through SpareStack Desktop. SpareStack is based on free software by Sudipta Goswami and contributors.
+deck and a wireless webcam through SpareStack Desktop.
 
 ## Who SpareStack is for
 
@@ -35,6 +35,8 @@ deck and a wireless webcam through SpareStack Desktop. SpareStack is based on fr
 *Dashboard screenshots show SpareStack with mock data.*
 
 ## What’s new
+
+**1.2.2** credits Naishal Dave as the SpareStack maintainer in the Android app, website, and documentation. See the [release notes](docs/releases/v1.2.2.md).
 
 **1.2.1** restarts only the services a change affects, so installing, updating or toggling a module no
 longer restarts the whole server. It adds a **Keep logs in memory only** option and writes logs far less often, adds the OpenTubeX
@@ -155,7 +157,7 @@ ssh -p 8022 <phone-ip> torrent 'magnet:?…' # download into Media/Downloads
 ssh -p 8022 <phone-ip> torrent list        # progress
 ```
 
-To run Linux tools beyond the built-in modules, see the [Alpine package guide](https://sparestack.example/guides/alpine-packages/).
+To run Linux tools beyond the built-in modules, see the [Alpine package guide](https://sparestack.naishaldave.com/guides/alpine-packages/).
 
 If a module install fails after Alpine is unpacked, open a new Terminal or SSH session and
 run `PROOT_VERBOSE=2 alpine` to see where PRoot fails while starting the Alpine shell.
@@ -315,7 +317,7 @@ The dashboard has pages for Domains, Databases, MCP, Mail and Desktop & MacroPad
   <img src="docs/screenshots/dashboard-desktop-dark.png" width="440" alt="SpareStack Desktop and MacroPads page with the deck editor">
 </p>
 
-[Watch the current short phone and dashboard recordings](https://sparestack.example/#tour).
+[Watch the current short phone and dashboard recordings](https://sparestack.naishaldave.com/#tour).
 
 ## Dock mode
 
@@ -327,7 +329,7 @@ Use the red night mode at the bedside, open it when charging, or set it as Andro
 OLED care includes pixel shifts, clock/tile swaps, dimming and screen-off hours. It reduces
 static exposure; it is not a guarantee against burn-in. The redesigned status widget has four
 sizes, and a separate clock widget opens Dock mode.
-[Dock mode and battery care](https://sparestack.example/dock/).
+[Dock mode and battery care](https://sparestack.naishaldave.com/dock/).
 
 ## MacroPads: custom buttons for your computer
 
@@ -659,7 +661,7 @@ every dashboard. General app failover is not automatic.
 
 A phone is useful for files, media and small services. A Raspberry Pi is a better fit for
 GPIO, USB radios and an unrestricted Linux system.
-[Old phone vs Raspberry Pi](https://sparestack.example/compare/).
+[Old phone vs Raspberry Pi](https://sparestack.naishaldave.com/compare/).
 
 ### Dashboard HTTPS
 
@@ -783,8 +785,8 @@ emulator throughput is not evidence of real Wi-Fi performance.
 
 ## Credits and license
 
-Original development by **Sudipta Goswami** and contributors. SpareStack and SpareStack Desktop are free software
+SpareStack and SpareStack Desktop are free software
 under the [GNU General Public License v3.0](LICENSE). Bundled components keep their own
-licenses; see [THIRD_PARTY.md](THIRD_PARTY.md). The earlier media walkthrough uses Blender
+licenses. See [project provenance](PROVENANCE.md) and [third-party credits](THIRD_PARTY.md). The earlier media walkthrough uses Blender
 Foundation open movies (*Sintel*, *Big Buck Bunny*, *Elephants Dream*, *Tears of Steel*),
 © Blender Foundation, [CC BY](https://creativecommons.org/licenses/by/3.0/).

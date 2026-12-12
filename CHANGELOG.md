@@ -3,6 +3,10 @@
 What changed in each SpareStack release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/naishaldev/sparestack/releases).
 
+## 1.2.2
+
+- Credit Naishal Dave as the SpareStack maintainer in the Android app, website, and documentation. See the [release notes](docs/releases/v1.2.2.md).
+
 ## 1.2.1
 
 - First signed SpareStack release. The Android app, dashboard, Direct Share, and website use English.

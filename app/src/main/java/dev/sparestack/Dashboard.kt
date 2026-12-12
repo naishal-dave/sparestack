@@ -213,7 +213,7 @@ class Dashboard(private val ctx: Context) {
         val source = BuildConfig.RELEASE_REPO.takeIf { it.isNotEmpty() }
             ?.let { "https://github.com/$it" } ?: "#source"
         ctx.assets.open("dashboard.html").bufferedReader().use { it.readText() }
-            .replace("https://sparestack.example", website)
+            .replace("https://sparestack.naishaldave.com", website)
             .replace("https://github.com/OWNER/sparestack", source)
             .toByteArray()
     }

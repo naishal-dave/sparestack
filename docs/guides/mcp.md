@@ -1,6 +1,6 @@
 # Connecting AI assistants (MCP)
 
-**Video:** [Watch the setup on the SpareStack website](https://sparestack.example/guides/mcp/)
+**Video:** [Watch the setup on the SpareStack website](https://sparestack.naishaldave.com/guides/mcp/)
 
 SpareStack has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so
 assistants such as Claude, Cursor and VS Code can check on the phone and, if you allow it,

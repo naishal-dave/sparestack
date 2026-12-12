@@ -2,7 +2,7 @@
 
 `site/` is the complete, buildless GitHub Pages artifact. Edit its HTML, `styles.css` and
 `main.js` directly. No npm install, bundler or third-party font service is needed.
-Source files use a reserved example origin. The Pages workflow substitutes the actual site URL, base path, and repository before publishing.
+Source files use https://sparestack.naishaldave.com as the canonical origin. The Pages workflow substitutes its deployment URL, base path, and repository before publishing.
 
 ## Preview and checks
 
