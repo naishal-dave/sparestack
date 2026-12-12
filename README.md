@@ -4,7 +4,7 @@
 
 # SpareStack: turn an old Android phone into a home server
 
-SpareStack is maintained by [Naishal Dave](https://github.com/naishaldev). See [project provenance](PROVENANCE.md) and the [GPL-3.0 license](LICENSE).
+SpareStack is maintained by [Naishal Dave](https://github.com/naishaldev).
 
 The APK and desktop downloads require a SpareStack release. Until then, use the [build instructions](#building).
 
