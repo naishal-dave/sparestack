@@ -39,12 +39,48 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370" > /dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
 
-      - name: Build native binaries
-        run: native/build-all.sh arm64-v8a armeabi-v7a x86_64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
 
-      # Before the APK: the app carries the hashes of the runtime it may download.
-      - name: Build the on-phone AI runtime (llama.cpp)
+      - name: Check the dashboard and install the Go scanner
         run: |
+          node --test tests/ipcam-dashboard.test.cjs tests/cluster-dashboard.test.cjs tests/mobile-dashboard.test.cjs
+          go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
+
+      - name: Check Go dependencies and build native binaries
+        run: SPARESTACK_CHECK_GO_DEPS=1 native/build-all.sh arm64-v8a armeabi-v7a x86_64
+
+      - name: Reuse a verified AI runtime or build it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AI_RUN_ID: ${{ vars.SPARESTACK_LLAMA_RUN }}
+        run: |
+          if [[ "$AI_RUN_ID" =~ ^[0-9]+$ ]]; then
+            artifact="$RUNNER_TEMP/llama-runtime"
+            source=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$AI_RUN_ID" \
+              --jq 'select(.conclusion == "success" and .event == "push" and .path == ".github/workflows/llama.yml" and .head_repository.full_name == .repository.full_name) | .head_sha')
+            if [[ "$source" =~ ^[0-9a-f]{40}$ ]] && git fetch --quiet --depth=1 origin "$source" &&
+              git diff --quiet "$source" HEAD -- native/build-llama.sh .github/workflows/llama.yml &&
+              gh run download "$AI_RUN_ID" --repo "$GITHUB_REPOSITORY" --name llama-runtime --dir "$artifact"; then
+              manifest="$artifact/app/src/main/assets/llama-runtime.json"
+              valid=true
+              for abi in arm64-v8a x86_64; do
+                name="llama-runtime-$abi.tar.gz"
+                if ! sha=$(jq -er --arg abi "$abi" --arg file "$name" '.abis[$abi] | select(.file == $file) | .sha256 | select(test("^[0-9a-f]{64}$"))' "$manifest") ||
+                  ! printf '%s  %s\n' "$sha" "$artifact/native/out/$name" | sha256sum -c --status; then
+                  valid=false
+                  break
+                fi
+              done
+              if $valid; then
+                mkdir -p native/out
+                cp "$artifact/native/out/llama-runtime-arm64-v8a.tar.gz" "$artifact/native/out/llama-runtime-x86_64.tar.gz" native/out/
+                cp "$manifest" app/src/main/assets/llama-runtime.json
+                exit 0
+              fi
+            fi
+          fi
           sudo apt-get install -y ninja-build glslc > /dev/null
           native/build-llama.sh arm64-v8a x86_64
 
@@ -63,18 +99,6 @@ jobs:
           export SPARESTACK_KEYSTORE="$RUNNER_TEMP/release.jks"
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
           rm -f "$RUNNER_TEMP/release.jks"
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Check dashboard behavior and bundled Go dependencies
-        run: |
-          node tests/ipcam-dashboard.test.cjs
-          node tests/cluster-dashboard.test.cjs
-          node tests/mobile-dashboard.test.cjs
-          go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
-          bash native/security-check.sh
 
       - name: Collect APKs
         run: |

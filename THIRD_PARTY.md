@@ -6,7 +6,7 @@ are the patch files in `native/patches/`.
 
 | Component | Version | License | Source |
 |-----------|---------|---------|--------|
-| Caddy | v2.11.4 | Apache-2.0 | https://github.com/caddyserver/caddy |
+| Caddy | v2.11.9 | Apache-2.0 | https://github.com/caddyserver/caddy |
 | cloudflared | 2026.9.3 | Apache-2.0 | https://github.com/cloudflare/cloudflared |
 | Tailscale (tailscaled and CLI) | v1.102.5 | BSD-3-Clause | https://github.com/tailscale/tailscale |
 | llama.cpp (server and llama-bench, built by `native/build-llama.sh`; downloaded when local AI is turned on, not in the APK) | v0.5.0 (see `native/build-llama.sh`) | MIT | https://github.com/ggml-org/llama.cpp |
