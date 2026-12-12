@@ -2,7 +2,7 @@
 
 Version: 1.2.0
 Last updated: 2026-12-10
-Author: Sudipta Goswami
+Maintainer: Naishal Dave
 Website: https://sparestack.naishaldave.com/
 Source: https://github.com/OWNER/sparestack
 License: https://github.com/OWNER/sparestack/blob/main/LICENSE (GPL-3.0)
