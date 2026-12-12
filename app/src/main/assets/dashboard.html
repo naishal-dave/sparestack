@@ -2328,9 +2328,7 @@ function tabForPath(pathname) {
   return SOLO_TABS.includes(id) ? id : null;
 }
 const directLinkCopy = {
-  en: {openDashboard: 'Open dashboard', openNewTab: 'Open in new tab', copyLink: 'Copy direct link', copied: 'Direct link copied', logout: 'Log out', colourMode: 'Colour mode: system, light or dark'},
-  'pt-BR': {openDashboard: 'Abrir o painel', openNewTab: 'Abrir em nova guia', copyLink: 'Copiar link direto', copied: 'Link direto copiado', logout: 'Sair', colourMode: 'Modo de cor: sistema, claro ou escuro'},
-  ar: {openDashboard: 'فتح لوحة التحكم', openNewTab: 'فتح في علامة تبويب جديدة', copyLink: 'نسخ الرابط المباشر', copied: 'تم نسخ الرابط المباشر', logout: 'تسجيل الخروج', colourMode: 'وضع الألوان: تلقائي أو فاتح أو داكن'},
+  en: {openDashboard: 'Open dashboard', openNewTab: 'Open in new tab', copyLink: 'Copy direct link', copied: 'Direct link copied', logout: 'Log out', colourMode: 'Colour mode: system, light or dark'}
 };
 const directLinkText = () => directLinkCopy[moduleConnectionLocale()] || directLinkCopy.en;
 $$('[data-dl]').forEach(el => { const text = directLinkText()[el.dataset.dl]; el.title = text; if (el.hasAttribute('aria-label')) el.setAttribute('aria-label', text); });
@@ -2536,9 +2534,7 @@ function moduleAvatar(id) {
 }
 const localizedModules = {
   battery: {
-    en: {name: 'Battery guard', description: 'For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.', note: 'Checks the battery once a minute and sends one request when the plug has to switch.', open: 'Open', setUp: 'Set up'},
-    'pt-BR': {name: 'Proteção da bateria', description: 'Para um telefone que fica sempre na tomada: liga e desliga uma tomada inteligente para a bateria ficar entre dois níveis, em vez de parada em 100%.', note: 'Verifica a bateria uma vez por minuto e envia uma requisição quando a tomada precisa alternar.', open: 'Abrir', setUp: 'Configurar'},
-    ar: {name: 'حماية البطارية', description: 'لهاتف يبقى موصولًا بالشاحن دائمًا: تشغّل مقبسًا ذكيًا وتطفئه لتبقى البطارية بين مستويين بدل أن تبقى عند 100%.', note: 'تفحص البطارية مرة كل دقيقة وترسل طلبًا واحدًا عندما يجب أن يبدّل المقبس حالته.', open: 'فتح', setUp: 'إعداد'},
+    en: {name: 'Battery guard', description: 'For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.', note: 'Checks the battery once a minute and sends one request when the plug has to switch.', open: 'Open', setUp: 'Set up'}
   },
   audiobookshelf: {
     en: {
@@ -2546,49 +2542,25 @@ const localizedModules = {
       note: 'Direct playback uses little CPU. Scans and audio conversion can use more.',
       noticeSetup: 'First-run setup required — port 13378 stays closed until you set up the admin login in SpareStack.',
       noticeReady: 'Admin account created; Audiobookshelf is now reachable on your network.',
-    },
-    'pt-BR': {
-      description: 'Ouça audiolivros e podcasts e sincronize o progresso da reprodução entre dispositivos.',
-      note: 'A reprodução direta usa pouca CPU. A análise da biblioteca e a conversão de áudio podem usar mais.',
-      noticeSetup: 'Configuração inicial pendente — a porta 13378 fica fechada até você criar o login de administrador no SpareStack.',
-      noticeReady: 'Conta de administrador criada; o Audiobookshelf já está acessível na sua rede.',
-    },
-    ar: {
-      description: 'استمع إلى الكتب الصوتية والبودكاست وزامن تقدّم الاستماع عبر أجهزتك.',
-      note: 'يستخدم التشغيل المباشر قدرًا قليلًا من المعالج. قد يستهلك الفحص وتحويل الصوت المزيد.',
-      noticeSetup: 'الإعداد الأولي مطلوب — يبقى المنفذ 13378 مغلقًا حتى تُعدّ تسجيل دخول المسؤول في SpareStack.',
-      noticeReady: 'تم إنشاء حساب المسؤول؛ أصبح Audiobookshelf متاحًا الآن على شبكتك.',
-    },
+    }
   },
   filex: {
-    en: {description: 'Share files with links and file requests, manage accounts with per-folder access, and use WebDAV.', note: 'Indexing and thumbnail generation increase CPU use after large uploads.'},
-    'pt-BR': {description: 'Compartilhe arquivos por links e solicitações, gerencie contas com acesso por pasta e use WebDAV.', note: 'A indexação e a criação de miniaturas aumentam o uso da CPU após envios grandes.'},
-    ar: {description: 'شارك الملفات عبر الروابط والطلبات، وأدر الحسابات بصلاحيات لكل مجلد، واستخدم WebDAV.', note: 'تزداد حمولة المعالج أثناء الفهرسة وإنشاء الصور المصغّرة بعد رفع ملفات كبيرة.'},
+    en: {description: 'Share files with links and file requests, manage accounts with per-folder access, and use WebDAV.', note: 'Indexing and thumbnail generation increase CPU use after large uploads.'}
   },
   minecraft: {
-    en: {description: 'Host a Minecraft Java Edition server with Paper. Pick a Paper version, accept the Minecraft EULA from the module card, turn it on, and join this phone on TCP port 25565 with a matching Java Edition client.', note: 'World generation raises CPU use. The Java heap is 1 GB by default; change it in the server settings.'},
-    'pt-BR': {description: 'Hospede um servidor de Minecraft Java Edition com Paper. Escolha a versão do Paper, aceite o EULA do Minecraft no cartão do módulo, ligue-o e conecte-se a este telefone na porta TCP 25565 com um cliente Java Edition compatível.', note: 'A geração do mundo aumenta o uso da CPU. Por padrão, o heap do Java é de 1 GB; mude nas configurações do servidor.'},
-    ar: {description: 'استضف خادم Minecraft Java Edition باستخدام Paper. اختر إصدار Paper، واقبل اتفاقية ترخيص Minecraft من بطاقة الوحدة، شغّله، واتصل بهذا الهاتف عبر منفذ TCP 25565 باستخدام عميل Java Edition متوافق.', note: 'يزداد استخدام المعالج عند إنشاء العوالم. ذاكرة كومة Java هي 1 GB افتراضيًا؛ ويمكن تغييرها من إعدادات الخادم.'},
+    en: {description: 'Host a Minecraft Java Edition server with Paper. Pick a Paper version, accept the Minecraft EULA from the module card, turn it on, and join this phone on TCP port 25565 with a matching Java Edition client.', note: 'World generation raises CPU use. The Java heap is 1 GB by default; change it in the server settings.'}
   },
   n8n: {
-    en: {description: 'Visual workflow automation platform. Connect apps, webhooks, APIs and schedules with a drag-and-drop editor. Open with the initial login under Connection details and change that password after first sign-in.', note: 'About 400 MB idle; rises while running workflows and code nodes.'},
-    'pt-BR': {description: 'Plataforma visual de automação de fluxos. Conecte apps, webhooks, APIs e agendamentos em um editor visual. Entre com o login inicial em Dados de conexão e troque a senha após o primeiro acesso.', note: 'Cerca de 400 MB ocioso; sobe ao executar fluxos e nós de código.'},
-    ar: {description: 'منصة بصرية لأتمتة سير العمل. اربط التطبيقات والـ webhooks وواجهات API والجداول الزمنية عبر محرر السحب والإفلات. سجّل الدخول أول مرة بالبيانات الظاهرة في بيانات الاتصال وغيّر كلمة المرور بعدها.', note: 'نحو 400 MB في وضع الخمول؛ ويرتفع أثناء تشغيل التدفقات وعُقد البرمجة.'},
+    en: {description: 'Visual workflow automation platform. Connect apps, webhooks, APIs and schedules with a drag-and-drop editor. Open with the initial login under Connection details and change that password after first sign-in.', note: 'About 400 MB idle; rises while running workflows and code nodes.'}
   },
   romm: {
-    en: {description: 'Self-hosted ROM library for retro games. Scrape box art and metadata, browse your collection by platform, and play in the browser. MariaDB runs alongside it, and the first visit creates your administrator account.', note: 'MariaDB and the Python processes stay resident; scraping a new library keeps a core busy for a while.'},
-    'pt-BR': {description: 'Biblioteca de ROMs para jogos retrô hospedada no seu celular. Busque capas e metadados, navegue pela coleção por plataforma e jogue no navegador. O MariaDB roda junto, e a primeira visita cria a conta de administrador.', note: 'O MariaDB e os processos Python ficam residentes; buscar metadados de uma biblioteca nova usa um núcleo por um tempo.'},
-    ar: {description: 'مكتبة ROMs لألعاب الطراز القديم مستضافة على هاتفك. اجلب أغلفة اللعب والبيانات الوصفية، وتصفّح مجموعتك حسب المنصة، والعب داخل المتصفح. يعمل MariaDB إلى جانبها، وتُنشئ الزيارة الأولى حساب المسؤول.', note: 'يبقى MariaDB وعمليات Python في الذاكرة؛ ويستهلك جلب بيانات مكتبة جديدة نواة معالجة لبعض الوقت.'},
+    en: {description: 'Self-hosted ROM library for retro games. Scrape box art and metadata, browse your collection by platform, and play in the browser. MariaDB runs alongside it, and the first visit creates your administrator account.', note: 'MariaDB and the Python processes stay resident; scraping a new library keeps a core busy for a while.'}
   },
   fireshare: {
-    en: {description: 'Share game clips and videos as a browsable gallery. Fireshare scans a videos folder, makes thumbnails, and serves public links, tags and game pages. Sign in with the admin password under Connection details and change it after the first sign-in.', note: 'About 200 MB idle; making thumbnails and transcoded previews after an upload keeps a core busy for a while.'},
-    'pt-BR': {description: 'Compartilhe clipes de jogos e vídeos em uma galeria navegável. O Fireshare analisa uma pasta de vídeos, cria miniaturas e serve links públicos, tags e páginas de jogos. Entre com a senha de administrador em Dados de conexão e troque-a após o primeiro acesso.', note: 'Cerca de 200 MB ocioso; criar miniaturas e prévias transcodificadas após um envio usa um núcleo por um tempo.'},
-    ar: {description: 'شارك مقاطع اللعب والفيديو في معرض يمكن تصفّحه. يفحص Fireshare مجلد الفيديو، وينشئ صورًا مصغّرة، ويقدّم روابط عامة ووسومًا وصفحات للألعاب. سجّل الدخول بكلمة مرور المسؤول الظاهرة في بيانات الاتصال وغيّرها بعد أول دخول.', note: 'نحو 200 MB في وضع الخمول؛ ويستهلك إنشاء الصور المصغّرة والمعاينات المحوّلة نواة معالجة لبعض الوقت.'},
+    en: {description: 'Share game clips and videos as a browsable gallery. Fireshare scans a videos folder, makes thumbnails, and serves public links, tags and game pages. Sign in with the admin password under Connection details and change it after the first sign-in.', note: 'About 200 MB idle; making thumbnails and transcoded previews after an upload keeps a core busy for a while.'}
   },
   'opentubex-sync': {
-    en: {description: 'Sync server for OpenTubeX. Keeps subscriptions, playlists, watch history and settings in step across your devices; the app encrypts them before they leave the device. In OpenTubeX, set the sync server to this phone\'s address on port 8180, for example http://192.168.1.20:8180, and create an account.', note: 'About 21 MB idle; a sync uses a little CPU for a moment.'},
-    'pt-BR': {description: 'Servidor de sincronização para o OpenTubeX. Mantém inscrições, playlists, histórico e configurações iguais em todos os seus aparelhos; o app criptografa os dados antes que saiam do aparelho. No OpenTubeX, defina o servidor de sincronização como o endereço deste celular na porta 8180, por exemplo http://192.168.1.20:8180, e crie uma conta.', note: 'Cerca de 21 MB ocioso; uma sincronização usa um pouco de CPU por um instante.'},
-    ar: {description: 'خادم مزامنة لتطبيق OpenTubeX. يُبقي الاشتراكات وقوائم التشغيل وسجل المشاهدة والإعدادات متطابقة على جميع أجهزتك؛ ويشفّرها التطبيق قبل أن تغادر الجهاز. في OpenTubeX، اضبط خادم المزامنة على عنوان هذا الهاتف والمنفذ 8180، مثل http://192.168.1.20:8180، ثم أنشئ حسابًا.', note: 'نحو 21 MB في وضع الخمول؛ وتستخدم المزامنة قليلًا من المعالج لبرهة.'},
+    en: {description: 'Sync server for OpenTubeX. Keeps subscriptions, playlists, watch history and settings in step across your devices; the app encrypts them before they leave the device. In OpenTubeX, set the sync server to this phone\'s address on port 8180, for example http://192.168.1.20:8180, and create an account.', note: 'About 21 MB idle; a sync uses a little CPU for a moment.'}
   },
 };
 const APP_LOGIN_COPY = {
@@ -2607,60 +2579,21 @@ const APP_LOGIN_COPY = {
     errMismatch: 'Passwords do not match',
     savedReady: name => `${name} login saved — opening on your network`,
     savedRestart: name => `${name} login saved; waiting for network restart`,
-  },
-  'pt-BR': {
-    button: 'Configurar login',
-    title: name => `Configurar login do ${name}`,
-    hintPort: (name, port) => `A porta ${port} fica fechada até você definir um login. Crie o usuário e a senha de administrador aqui e o SpareStack abrirá o ${name} na sua rede automaticamente.`,
-    hintPlain: name => `Crie o usuário e a senha iniciais para ${name}.`,
-    username: 'Usuário',
-    password: 'Senha',
-    confirm: 'Confirmar senha',
-    submit: 'Criar login',
-    cancel: 'Cancelar',
-    errUser: 'Informe um nome de usuário',
-    errPassLen: 'Use uma senha com pelo menos 8 caracteres',
-    errMismatch: 'As senhas não coincidem',
-    savedReady: name => `Login do ${name} salvo — abrindo na sua rede`,
-    savedRestart: name => `Login do ${name} salvo; aguardando reinicialização na rede`,
-  },
-  ar: {
-    button: 'إعداد تسجيل الدخول',
-    title: name => `إعداد تسجيل دخول ${name}`,
-    hintPort: (name, port) => `يبقى المنفذ ${port} مغلقًا حتى يتم تعيين تسجيل الدخول. أنشئ اسم المستخدم وكلمة المرور للمسؤول هنا وسيفتح SpareStack تطبيق ${name} على شبكتك تلقائيًا.`,
-    hintPlain: name => `أنشئ اسم المستخدم وكلمة المرور الأوليين لـ ${name}.`,
-    username: 'اسم المستخدم',
-    password: 'كلمة المرور',
-    confirm: 'تأكيد كلمة المرور',
-    submit: 'إنشاء تسجيل الدخول',
-    cancel: 'إلغاء',
-    errUser: 'أدخل اسم مستخدم',
-    errPassLen: 'استخدم كلمة مرور من 8 أحرف على الأقل',
-    errMismatch: 'كلمتا المرور غير متطابقتين',
-    savedReady: name => `تم حفظ تسجيل دخول ${name} — جاري الفتح على شبكتك`,
-    savedRestart: name => `تم حفظ تسجيل دخول ${name}؛ بانتظار إعادة التشغيل على الشبكة`,
-  },
+  }
 };
 const moduleConnectionCopy = {
-  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable', close: 'Close'},
-  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', connection: 'Dados de conexão', host: 'Servidor', port: 'Porta', user: 'Usuário', password: 'Senha padrão', failed: 'Os dados de conexão não estão disponíveis', close: 'Fechar'},
-  ar: {mosquitto: 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', mosquittoNote: 'يزداد استخدام الذاكرة مع عدد الأجهزة المتصلة والرسائل في قائمة الانتظار.', connection: 'بيانات الاتصال', host: 'الخادم', port: 'المنفذ', user: 'اسم المستخدم', password: 'كلمة المرور الافتراضية', failed: 'بيانات الاتصال غير متاحة', close: 'إغلاق'},
+  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable', close: 'Close'}
 };
 // Apps whose first-run wizard makes the first visitor the administrator (setupNotice in apps.json).
 const setupNoticeCopy = {
-  en: {text: 'Finish setup now: the first person to open %1 becomes its administrator. Open it and create your account before anyone else on your network does.', dismiss: 'Got it'},
-  'pt-BR': {text: 'Conclua a configuração agora: a primeira pessoa que abrir o %1 se torna o administrador. Abra-o e crie sua conta antes que outra pessoa da sua rede o faça.', dismiss: 'Entendi'},
-  ar: {text: 'أكمل الإعداد الآن: أول شخص يفتح %1 يصبح المسؤول عنه. افتحه وأنشئ حسابك قبل أن يفعل ذلك أي شخص آخر على شبكتك.', dismiss: 'فهمت'},
+  en: {text: 'Finish setup now: the first person to open %1 becomes its administrator. Open it and create your account before anyone else on your network does.', dismiss: 'Got it'}
 };
 function setupNoticeHtml(x, locale) {
   if (!x.setupNotice) return '';
   const c = setupNoticeCopy[locale] || setupNoticeCopy.en, l = setupNoticeCopy[locale] ? locale : 'en';
   return `<div class="notice wrap" role="status" lang="${l}"${l === 'ar' ? ' dir="rtl"' : ''}>${icon('alert')}<span>${esc(c.text.replace('%1', x.name))}</span><button class="btn sm" data-act="dismissSetupNotice" data-id="${esc(x.id)}">${esc(c.dismiss)}</button></div>`;
 }
-function moduleConnectionLocale() {
-  const language = typeof navigator !== 'undefined' ? navigator.language : '';
-  return /^pt(?:-|$)/i.test(language) ? 'pt-BR' : /^ar(?:-|$)/i.test(language) ? 'ar' : 'en';
-}
+function moduleConnectionLocale() { return "en"; }
 function appLoginText() {
   const locale = moduleConnectionLocale();
   return {locale: APP_LOGIN_COPY[locale] ? locale : 'en', copy: APP_LOGIN_COPY[locale] || APP_LOGIN_COPY.en};
@@ -2763,151 +2696,7 @@ const minecraftServerCopy = {
     restartTitle: 'Restart the server now?',
     restartText: 'The running server keeps the old memory, player limit and name until it restarts. Players can join again a few seconds later.',
     restartNow: 'Restart now', restarting: 'Restarting the Minecraft server',
-  },
-  'pt-BR': {
-    eula: 'Rever e aceitar o EULA', settings: 'Configurações do servidor',
-    eulaTitle: 'Aceitar o EULA do Minecraft',
-    eulaIntro: 'O Paper roda como o seu próprio servidor de Minecraft, então a Mojang pede que você aceite o EULA do Minecraft antes. Ele define o que você pode rodar e como os dados do servidor são usados.',
-    eulaLink: 'Ler o EULA do Minecraft', eulaAgree: 'Li e aceito o EULA do Minecraft',
-    eulaTick: 'Marque a caixa para aceitar o EULA do Minecraft', eulaConfirm: 'Aceitar EULA',
-    eulaDone: 'EULA aceito: o servidor inicia sozinho',
-    settingsTitle: 'Configurações do servidor de Minecraft', joinTitle: 'Como entrar',
-    perfSection: 'Desempenho e otimização', advancedTitle: 'Avançado', advancedHint: 'Otimização, pacote de textura e plugins .jar',
-    joinHint: 'No Minecraft: Java Edition abra Multijogador e depois Adicionar servidor. Todos jogam pela sua rede ou pelo Tailscale.',
-    host: 'Servidor', port: 'Porta', edition: 'Java Edition',
-    versionLabel: 'Versão do Paper', installedTag: 'instalado', switchBtn: 'Trocar versão',
-    versionLoading: 'Carregando versões do Paper no PaperMC…',
-    versionHint: 'Escolha qualquer versão do Paper (1.17.1+); o Java 17/21/25 certo é instalado mantendo seu mundo e ajustes.',
-    versionFailed: 'Offline: não foi possível carregar as versões do Paper.',
-    switchTitle: 'Trocar versão do Paper?',
-    switchText: 'O SpareStack vai baixar o Paper %1 e o Java necessário mantendo seu mundo e suas configurações.',
-    downgradeTitle: 'Rebaixar versão do Paper?',
-    downgradeText: 'Já existe um mundo na pasta do Minecraft. Mundos salvos em %1 podem não abrir corretamente após voltar para %2.',
-    switchConfirm: 'Trocar versão',
-    switching: 'Mudando o servidor de Minecraft para Paper %1…',
-    memory: 'Memória para o servidor', memoryHint: 'O heap do Java que o Paper pode usar. Mais memória ajuda com muitos jogadores e mundos grandes.',
-    players: 'Máximo de jogadores', onlineMode: 'Modo online',
-    onlineHint: 'Só entram jogadores conectados com uma conta Microsoft original. Desligue apenas em uma rede de confiança.',
-    name: 'Nome do servidor', nameHint: 'Aparece na lista de multijogador. No máximo 59 caracteres.',
-    profileLabel: 'Perfil de desempenho',
-    profileLowRam: 'Pouca RAM', profileBalanced: 'Equilibrado', profileCustom: 'Personalizado',
-    profileLowRamHint: 'Define distâncias curtas de visão, sem Nether e com as flags Java ajustadas para um celular de 3-4 GB como o Galaxy A12.',
-    profileBalancedHint: 'Mantém o Nether completo e as distâncias normais. O padrão para a maioria dos telefones.',
-    profileCustomHint: 'Sua própria combinação de ajustes. Escolha um perfil para voltar a partir dele.',
-    loadTitle: 'Carga estimada neste telefone', loadRam: 'Memória', loadCpu: 'Processador',
-    cpuLow: 'Baixa', cpuMedium: 'Média', cpuHigh: 'Alta',
-    tipMemory: 'Reduza a memória para 1280 MB ou menos: o heap do Java é o maior custo em um telefone.',
-    tipNether: 'Desligue o Nether: ele mantém um segundo mundo carregado dentro do mesmo heap.',
-    tipViewDistance: 'Reduza a distância de visão para 5 ou menos: cada chunk extra custa memória e CPU.',
-    viewDistanceLabel: 'Distância de visão', viewDistanceHint: 'Até onde os jogadores enxergam. Cada chunk extra custa mais memória e CPU.',
-    viewDistanceValue: '%1 de 10 chunks',
-    simDistanceLabel: 'Distância de simulação', simDistanceHint: 'Até onde monstros, plantações e redstone continuam funcionando. Menor poupa a CPU.',
-    simDistanceValue: '%1 de 8 chunks',
-    netherLabel: 'Permitir o Nether', netherHint: 'Desligado mantém um segundo mundo e seus chunks fora da memória.',
-    compressionLabel: 'Compactação de rede', compressionHint: 'Pacotes abaixo deste tamanho vão sem compactação. Desligada troca CPU por banda.',
-    compressionOff: 'Desligada',
-    gcLabel: 'Coletor de lixo para pouca RAM', gcHint: 'Adiciona pausas curtas do G1GC para heaps pequenos. Deixe desligado se o servidor já roda bem.',
-    entityLabel: 'Densidade de entidades', entityHint: 'Quantos monstros existem e até onde ficam ativos. Menor evita que fazendas sobrecarreguem a CPU.',
-    entityMinimal: 'Mínima', entityReduced: 'Reduzida', entityDefault: 'Padrão',
-    packSection: 'Pacote de textura / recursos (link .zip)',
-    packActive: 'Pacote ativo', packNone: 'Nenhum pacote de textura ainda. Cole um link .zip abaixo para oferecer um aos jogadores.',
-    packRemove: 'Remover pacote de textura', packRemoved: 'Pacote de textura removido',
-    packRemoveFailed: 'Não foi possível remover o pacote de textura',
-    packUrlLabel: 'Link do pacote', packUrlHint: 'Um link http:// ou https:// direto para o .zip do pacote. Deixe vazio para não enviar nenhum.',
-    packSha1Label: 'Soma SHA-1', packSha1Hint: '40 caracteres hexadecimais para o cliente conferir o download. Opcional.',
-    packRequireLabel: 'Exigir o pacote', packRequireHint: 'Quem recusar o pacote é desconectado.',
-    packPromptLabel: 'Texto do aviso', packPromptHint: 'O que o jogador lê quando o pacote é oferecido. No máximo 120 caracteres.',
-    pluginsSection: 'Plugins (.jar) e datapacks',
-    pluginsNote: 'O Paper roda plugins .jar de Bukkit, Spigot e Paper, além de datapacks de mundo. Mods de Forge e Fabric exigem um cliente modificado e não são suportados.',
-    pluginsEmpty: 'Nenhum plugin ainda. Coloque arquivos .jar na pasta de plugins pelo gerenciador de arquivos.',
-    pluginEnable: 'Ativar', pluginDisable: 'Desativar',
-    pluginsRestartNote: 'As mudanças valem na próxima vez que o servidor iniciar.',
-    pluginToggleFailed: 'Não foi possível mudar o estado do plugin',
-    pluginAdd: 'Adicionar plugin (.jar)', pluginAddHint: 'Um .jar de até 64 MB; ele carrega no próximo início do servidor.',
-    pluginUploading: 'Enviando %1…', pluginUploaded: 'Plugin adicionado',
-    pluginUploadFailed: 'Não foi possível adicionar o plugin', pluginJarOnly: 'Escolha um arquivo .jar',
-    pluginRemove: 'Remover', pluginRemoveTitle: 'Remover plugin?',
-    pluginRemoveText: '%1 é apagado da pasta de plugins. Os jogadores mantêm o mundo e as configurações.',
-    pluginRemoved: 'Plugin removido', pluginRemoveFailed: 'Não foi possível remover o plugin',
-    pluginsUnavailable: 'Os plugins não estão disponíveis agora. Abra as configurações de novo para tentar.',
-    save: 'Salvar', cancel: 'Cancelar', saved: 'Configurações do servidor salvas', unchanged: 'Nada mudou',
-    failed: 'Não foi possível ler as configurações do servidor',
-    restartTitle: 'Reiniciar o servidor agora?',
-    restartText: 'O servidor em execução mantém a memória, o limite de jogadores e o nome antigos até reiniciar. Os jogadores entram de novo em alguns segundos.',
-    restartNow: 'Reiniciar agora', restarting: 'Reiniciando o servidor de Minecraft',
-  },
-  ar: {
-    eula: 'مراجعة وقبول EULA', settings: 'إعدادات الخادم',
-    eulaTitle: 'قبول اتفاقية ترخيص Minecraft',
-    eulaIntro: 'يعمل Paper كخادم Minecraft خاص بك، لذا تطلب Mojang قبول اتفاقية ترخيص Minecraft أولًا. وتوضّح ما يمكنك تشغيله وكيفية استخدام بيانات خادمك.',
-    eulaLink: 'قراءة اتفاقية ترخيص Minecraft', eulaAgree: 'قرأتُ اتفاقية ترخيص Minecraft وأوافق عليها',
-    eulaTick: 'حدّد المربع لقبول اتفاقية ترخيص Minecraft أولًا', eulaConfirm: 'قبول EULA',
-    eulaDone: 'تم قبول الاتفاقية: سيبدأ الخادم تلقائيًا',
-    settingsTitle: 'إعدادات خادم Minecraft', joinTitle: 'كيفية الانضمام',
-    perfSection: 'الأداء والتحسين', advancedTitle: 'إعدادات متقدمة', advancedHint: 'التحسين وحزمة الموارد وإضافات .jar',
-    joinHint: 'في Minecraft: Java Edition افتح Multiplayer ثم Add server. يلعب الجميع عبر شبكتك المحلية أو Tailscale.',
-    host: 'الخادم', port: 'المنفذ', edition: 'Java Edition',
-    versionLabel: 'إصدار Paper', installedTag: 'مثبّت', switchBtn: 'تبديل الإصدار',
-    versionLoading: 'جاري تحميل إصدارات Paper من PaperMC…',
-    versionHint: 'اختر أي إصدار Paper (1.17.1+)؛ يُثبّت Java 17 أو 21 أو 25 تلقائيًا مع بقاء العالم والإعدادات.',
-    versionFailed: 'غير متصل: تعذّر تحميل إصدارات Paper من PaperMC.',
-    switchTitle: 'تبديل إصدار Paper؟',
-    switchText: 'سيُنزّل SpareStack إصدار Paper %1 وبيئة Java المطلوبة مع الحفاظ على العالم والإعدادات الحالية.',
-    downgradeTitle: 'الرجوع إلى إصدار أقدم من Paper؟',
-    downgradeText: 'تم العثور على عالم حالي في مجلد Minecraft. العوالم المحفوظة على %1 قد لا تُحمّل بشكل سليم بعد الرجوع إلى %2.',
-    switchConfirm: 'تبديل الإصدار',
-    switching: 'جاري تبديل خادم Minecraft إلى Paper %1…',
-    memory: 'ذاكرة الخادم', memoryHint: 'ذاكرة كومة Java المسموح لـ Paper باستخدامها. الذاكرة الأكبر تساعد مع تعدد اللاعبين والعوالم الكبيرة.',
-    players: 'الحد الأقصى للاعبين', onlineMode: 'الوضع المتصل',
-    onlineHint: 'يُسمح فقط للاعبين المسجلين بحساب Microsoft أصلي بالانضمام. عطّله فقط على شبكة تثق بها.',
-    name: 'اسم الخادم', nameHint: 'يظهر في قائمة اللعب الجماعي. 59 حرفًا كحد أقصى.',
-    profileLabel: 'ملف الأداء',
-    profileLowRam: 'ذاكرة منخفضة', profileBalanced: 'متوازن', profileCustom: 'مخصص',
-    profileLowRamHint: 'يضبط مسافات عرض قصيرة، ويلغي عالم Nether ويستخدم إعدادات Java المناسبة لهاتف بذاكرة 3-4 GB مثل Galaxy A12.',
-    profileBalancedHint: 'يحتفظ بعالم Nether كامل والمسافات العادية. الخيار الافتراضي لمعظم الهواتف.',
-    profileCustomHint: 'مزيجك الخاص من الإعدادات. اختر ملفًا جاهزًا للبدء منه من جديد.',
-    loadTitle: 'الحمل المتوقع على هذا الهاتف', loadRam: 'الذاكرة', loadCpu: 'المعالج',
-    cpuLow: 'منخفض', cpuMedium: 'متوسط', cpuHigh: 'مرتفع',
-    tipMemory: 'أنزل الذاكرة إلى 1280 MB أو أقل: كومة Java هي أكبر تكلفة على الهاتف.',
-    tipNether: 'أوقف عالم Nether: فهو يُبقي عالمًا ثانيًا محمّلًا داخل الكومة نفسها.',
-    tipViewDistance: 'أنزل مسافة العرض إلى 5 أو أقل: كل مقطع إضافي يستهلك من الذاكرة والمعالج.',
-    viewDistanceLabel: 'مسافة العرض', viewDistanceHint: 'إلى أي مدى يرى اللاعبون. كل مقطع إضافي يستهلك ذاكرة ومعالجًا أكثر.',
-    viewDistanceValue: '%1 من 10 مقاطع',
-    simDistanceLabel: 'مسافة المحاكاة', simDistanceHint: 'إلى أي مدى تستمر الكائنات والمزروعات والريدستون بالعمل. الأقل أوفر للمعالج.',
-    simDistanceValue: '%1 من 8 مقاطع',
-    netherLabel: 'السماح بعالم Nether', netherHint: 'الإيقاف يُبقي عالمًا ثانيًا ومقاطعه خارج الذاكرة.',
-    compressionLabel: 'ضغط الشبكة', compressionHint: 'الحزم الأصغر من هذا الحجم تُرسل دون ضغط. الإيقاف يقايض المعالج بعرض النطاق.',
-    compressionOff: 'متوقف',
-    gcLabel: 'جامع القمامة للذاكرة المنخفضة', gcHint: 'يضيف وقفات G1GC قصيرة تناسب الكومة الصغيرة. اتركه متوقفًا إن كان الخادم يعمل بسلاسة.',
-    entityLabel: 'كثافة الكيانات', entityHint: 'عدد الكائنات ومدى بقائها نشطة. الأقل يمنع المزارع المزدحمة من إثقال المعالج.',
-    entityMinimal: 'أدنى', entityReduced: 'مخفضة', entityDefault: 'افتراضي',
-    packSection: 'حزمة الملمس / الموارد (رابط .zip)',
-    packActive: 'الحزمة النشطة', packNone: 'لا توجد حزمة ملمس بعد. الصق رابط .zip أدناه لعرض حزمة على اللاعبين.',
-    packRemove: 'إزالة حزمة الملمس', packRemoved: 'تمت إزالة حزمة الملمس',
-    packRemoveFailed: 'تعذّرت إزالة حزمة الملمس',
-    packUrlLabel: 'رابط الحزمة', packUrlHint: 'رابط http:// أو https:// مباشر إلى ملف .zip الخاص بالحزمة. اتركه فارغًا لعدم إرسال أي حزمة.',
-    packSha1Label: 'بصمة SHA-1', packSha1Hint: '40 حرفًا سداسيًا عشريًا ليتحقق العميل من التنزيل. اختياري.',
-    packRequireLabel: 'اشتراط الحزمة', packRequireHint: 'من يرفض الحزمة يُفصل من الخادم.',
-    packPromptLabel: 'نص التذكير', packPromptHint: 'ما يقرأه اللاعب عند عرض الحزمة. 120 حرفًا كحد أقصى.',
-    pluginsSection: 'الإضافات (.jar) وحزم البيانات',
-    pluginsNote: 'يشغّل Paper إضافات .jar من Bukkit وSpigot وPaper مع حزم بيانات العوالم. أما تعديلات Forge وFabric فتحتاج عميلًا معدّلًا وغير مدعومة.',
-    pluginsEmpty: 'لا توجد إضافات بعد. ضع ملفات .jar في مجلد الإضافات عبر مدير الملفات.',
-    pluginEnable: 'تفعيل', pluginDisable: 'تعطيل',
-    pluginsRestartNote: 'تسري التغييرات في المرة القادمة التي يبدأ فيها الخادم.',
-    pluginToggleFailed: 'تعذّر تغيير حالة الإضافة',
-    pluginAdd: 'إضافة إضافة (.jar)', pluginAddHint: '.jar بحجم 64 MB كحد أقصى؛ يُحمّل عند بدء الخادم التالي.',
-    pluginUploading: 'جاري إرسال %1…', pluginUploaded: 'تمت إضافة الإضافة',
-    pluginUploadFailed: 'تعذّرت إضافة الإضافة', pluginJarOnly: 'اختر ملف .jar',
-    pluginRemove: 'إزالة', pluginRemoveTitle: 'إزالة الإضافة؟',
-    pluginRemoveText: 'يُحذف %1 من مجلد الإضافات. يحتفظ اللاعبون بالعالم والإعدادات.',
-    pluginRemoved: 'تمت إزالة الإضافة', pluginRemoveFailed: 'تعذّرت إزالة الإضافة',
-    pluginsUnavailable: 'الإضافات غير متاحة الآن. أعد فتح الإعدادات للمحاولة مرة أخرى.',
-    save: 'حفظ', cancel: 'إلغاء', saved: 'تم حفظ إعدادات الخادم', unchanged: 'لم يتغير شيء',
-    failed: 'تعذرت قراءة إعدادات الخادم',
-    restartTitle: 'هل تريد إعادة تشغيل الخادم الآن؟',
-    restartText: 'يحتفظ الخادم قيد التشغيل بالذاكرة وحد اللاعبين والاسم السابقين حتى يُعاد تشغيله. يمكن للاعبين الانضمام مجددًا بعد بضع ثوانٍ.',
-    restartNow: 'إعادة التشغيل الآن', restarting: 'جاري إعادة تشغيل خادم Minecraft',
-  },
+  }
 };
 // The optimization values each preset writes (MinecraftCore.presetValues). Presets never touch
 // memory, players, the online mode, the name or the resource pack.
@@ -3639,23 +3428,7 @@ const tailscaleServeCopy = {
     optOff: 'Off', optTailnet: 'Tailnet', optFunnel: 'Public (Funnel)',
     publicChip: 'Public', tailnetChip: 'Tailnet',
     conflict: 'Two routes share one address: %1. Give each app its own address.',
-  },
-  'pt-BR': {
-    appRoutes: 'Endereços HTTPS dos apps',
-    appRoutesHint: 'Tailnet mantém o app privado na sua tailnet em https://<host>:<porta>; Público publica o app na internet pelo Funnel, na porta 8443 ou 10000. O SpareStack restaura essas rotas após cada reinício e atualização. Público deixa o app acessível a qualquer pessoa na internet. Escolha essa opção apenas para apps com login próprio.',
-    confirmPublicTitle: 'Publicar na internet?', confirmPublicText: 'Qualquer pessoa na internet poderá acessar: %1. Continue apenas se cada app tiver login próprio.', confirmPublic: 'Tornar público', cancel: 'Cancelar',
-    optOff: 'Desligado', optTailnet: 'Tailnet', optFunnel: 'Público (Funnel)',
-    publicChip: 'Público', tailnetChip: 'Tailnet',
-    conflict: 'Duas rotas usam o mesmo endereço: %1. Dê a cada app um endereço próprio.',
-  },
-  ar: {
-    appRoutes: 'عناوين HTTPS للتطبيقات',
-    appRoutesHint: 'يُبقي Tailnet التطبيق خاصًا داخل شبكتك على https://<host>:<port>؛ و«عام» ينشر التطبيق على الإنترنت عبر Funnel على المنفذ 8443 أو 10000. يعيد SpareStack إنشاء هذه المسارات بعد كل إعادة تشغيل أو تحديث. «عام» يجعل التطبيق متاحًا لأي شخص على الإنترنت. اختره فقط للتطبيقات التي لها تسجيل دخول خاص بها.',
-    confirmPublicTitle: 'النشر على الإنترنت؟', confirmPublicText: 'سيتمكن أي شخص على الإنترنت من الوصول إلى: %1. تابع فقط إذا كان لكل تطبيق تسجيل دخول خاص به.', confirmPublic: 'جعله عامًا', cancel: 'إلغاء',
-    optOff: 'إيقاف', optTailnet: 'Tailnet', optFunnel: 'عام (Funnel)',
-    publicChip: 'عام', tailnetChip: 'Tailnet',
-    conflict: 'مساران يستخدمان العنوان نفسه: %1. امنح كل تطبيق عنوانًا خاصًا به.',
-  },
+  }
 };
 /** Asks before any app is newly published on the internet; true when nothing is, or the user agrees. */
 async function confirmPublicRoutes(body) {
@@ -6615,13 +6388,11 @@ function mpLookCss(r, url = id => id, fontName = id => 'mpfont-' + id) {
 // tabs, switches and delegated change/input handlers. Each page keeps its own state and registers with registerPage().
 const CHG = {}, INP = {};
 const moduleSearchCopy = {
-  en: {label: 'Search modules', empty: 'No matching modules'},
-  'pt-BR': {label: 'Buscar módulos', empty: 'Nenhum módulo encontrado'},
-  ar: {label: 'البحث في الوحدات', empty: 'لا توجد وحدات مطابقة'},
+  en: {label: 'Search modules', empty: 'No matching modules'}
 };
 const moduleSearchLocale = moduleConnectionLocale();
 const moduleSearchText = moduleSearchCopy[moduleSearchLocale];
-const directShareLabel = {en: 'Direct Share', 'pt-BR': 'Compartilhamento direto', ar: 'المشاركة المباشرة'}[moduleSearchLocale];
+const directShareLabel = 'Direct Share';
 const directShareLink = $('#directShareLink');
 directShareLink.lang = moduleSearchLocale;
 directShareLink.title = directShareLabel;
@@ -8632,7 +8403,7 @@ registerPage('repeater', renderRepeater, 3000);
 // BatteryGuardCore.kt. tests/battery-guard.test.cjs runs this section on its own.
 const BG_MIN_GAP = 10;
 const BG_EXAMPLE = {on: 'http://192.168.1.50/relay/0?turn=on', off: 'http://192.168.1.50/relay/0?turn=off'};
-/** Every sentence of the page, per browser language. Keys and {placeholders} match in all three. */
+/** English Battery guard copy, including request result and error messages. */
 const batteryGuardCopy = {
   en: {
     nav: 'Battery guard', title: 'Battery guard',
@@ -8675,91 +8446,7 @@ const batteryGuardCopy = {
     errOnUrl: 'The “on” address should be a web address, like {example}', errOffUrl: 'The “off” address should be a web address, like {example}',
     errAction: 'Test “on” or “off”.', errNoOn: 'Save the “on” address first.', errNoOff: 'Save the “off” address first.',
     errBusy: 'The plug is still answering an earlier request. Try again in a moment.', errStopped: 'Battery guard isn’t running. Start the server first.',
-  },
-  'pt-BR': {
-    nav: 'Proteção da bateria', title: 'Proteção da bateria',
-    sub: 'Para um telefone que fica sempre na tomada: uma tomada inteligente liga e desliga o carregador para a bateria ficar entre dois níveis, em vez de parada em 100%.',
-    stOff: 'Desligada', stNeedsSetup: 'Falta configurar', stCharging: 'Carregando', stHolding: 'Na bateria', stWaiting: 'Alternando',
-    headline: 'Manter a bateria entre {low}% e {high}%', switchLabel: 'Proteção da bateria ligada',
-    sumNeedsSetup: 'Adicione abaixo os dois endereços da sua tomada inteligente para começar.',
-    sumCharging: 'Carregando, em {level}%. A tomada é desligada em {high}%.',
-    sumHolding: 'Funcionando na bateria, em {level}%. A tomada é religada em {low}%.',
-    sumWaitingOff: 'Carregando, em {level}%: pedindo para a tomada desligar.',
-    sumWaitingOn: 'Na bateria, em {level}%: pedindo para a tomada ligar.',
-    sumOff: 'Desligada. A bateria está em {level}%; nada é alternado.',
-    sumOffCharging: 'Desligada. A bateria está em {level}% e carregando; nada é alternado.',
-    lastOn: 'Último pedido: ligar, às {time}. {result}', lastOff: 'Último pedido: desligar, às {time}. {result}',
-    outAnswered: 'A tomada respondeu HTTP {status}.', outRefused: 'A tomada respondeu HTTP {status}, então não alternou.',
-    outRedirect: 'A tomada respondeu com um redirecionamento (HTTP {status}), que não é seguido. Informe o endereço final.',
-    outTimeout: 'A tomada não respondeu a tempo.', outTls: 'A conexão segura com a tomada falhou.', outUnreachable: 'Não foi possível alcançar a tomada.',
-    plugTitle: 'A tomada inteligente', plugHint: 'Os dois endereços web que ligam e desligam a tomada onde está o carregador. O telefone envia a eles uma requisição {method}.',
-    addrOn: 'Ligar', addrOff: 'Desligar', notSet: 'Não definido',
-    addrHidden: 'Só o início de um endereço salvo é mostrado. O restante pode conter um token, por isso fica no telefone.',
-    setUp: 'Configurar', change: 'Alterar', remove: 'Remover', testOn: 'Testar “ligar”', testOff: 'Testar “desligar”',
-    howTitle: 'Como funciona',
-    how1: 'O Android não consegue parar o carregamento sozinho sem root, então o carregador vai em uma tomada inteligente e o telefone pede para a tomada alternar.',
-    how2: 'Enquanto o servidor está em execução, o telefone verifica a bateria uma vez por minuto. Carregando e no nível superior: pede para a tomada desligar. Na bateria e no nível inferior: pede para ela ligar.',
-    how3: 'Qualquer tomada com um endereço web local funciona. Exemplos:', howHa: 'duas automações por webhook, com POST',
-    how4: 'Se a tomada não reagir, o telefone pede de novo a cada dois minutos, pelo tempo que for preciso. Uma tomada que fica inacessível enquanto está desligada deixa a bateria descarregar, então prefira uma tomada na sua própria rede a uma que dependa da internet.',
-    how5: 'Redirecionamentos não são seguidos, e nada além dos dois endereços informados é contatado.',
-    toastOn: 'Proteção da bateria ligada', toastOff: 'Proteção da bateria desligada', toastSaved: 'Salvo', toastRemoved: 'Endereços removidos',
-    toastTestOn: 'A tomada aceitou “ligar”', toastTestOff: 'A tomada aceitou “desligar”',
-    askOffTitle: 'Desligar a tomada agora?', askOffText: 'O carregador fica sem energia e o telefone funciona na bateria até a tomada ser ligada de novo.', askOffConfirm: 'Desligar',
-    removeTitle: 'Remover os endereços da tomada?', removeText: 'A proteção da bateria é desligada e os dois endereços são apagados do telefone.',
-    cancel: 'Cancelar', save: 'Salvar',
-    dlgTitle: 'Tomada inteligente e níveis', fOn: 'Endereço que liga a tomada', fOff: 'Endereço que desliga a tomada',
-    fKeep: 'Deixe em branco para manter o endereço salvo ({masked}).',
-    fMethod: 'Requisição', mGet: 'GET (Shelly, Tasmota)', mPost: 'POST (webhooks do Home Assistant)',
-    fLow: 'Começar a carregar em (%)', fHigh: 'Parar de carregar em (%)', fHint: '30 e 80 servem bem para um telefone que fica sempre na tomada.',
-    errLow: 'Comece a carregar entre 5% e 90%.', errHigh: 'Pare de carregar entre 20% e 100%.',
-    errGap: 'Deixe pelo menos {gap}% entre os dois níveis, para a tomada não alternar a cada poucos minutos.',
-    errMethod: 'O método da requisição deve ser GET ou POST.',
-    errOnUrl: 'O endereço de “ligar” deve ser um endereço web, como {example}', errOffUrl: 'O endereço de “desligar” deve ser um endereço web, como {example}',
-    errAction: 'Teste “ligar” ou “desligar”.', errNoOn: 'Salve primeiro o endereço de “ligar”.', errNoOff: 'Salve primeiro o endereço de “desligar”.',
-    errBusy: 'A tomada ainda está respondendo a um pedido anterior. Tente de novo em instantes.', errStopped: 'A proteção da bateria não está em execução. Inicie o servidor primeiro.',
-  },
-  ar: {
-    nav: 'حماية البطارية', title: 'حماية البطارية',
-    sub: 'لهاتف يبقى موصولًا بالشاحن دائمًا: مقبس ذكي يشغّل الشاحن ويطفئه لتبقى البطارية بين مستويين بدل أن تبقى عند 100%.',
-    stOff: 'متوقفة', stNeedsSetup: 'تحتاج إلى إعداد', stCharging: 'جارٍ الشحن', stHolding: 'على البطارية', stWaiting: 'جارٍ التبديل',
-    headline: 'إبقاء البطارية بين {low}% و{high}%', switchLabel: 'تشغيل حماية البطارية',
-    sumNeedsSetup: 'أضف عنوانَي المقبس الذكي في الأسفل للبدء.',
-    sumCharging: 'جارٍ الشحن، عند {level}%. يُطفأ المقبس عند {high}%.',
-    sumHolding: 'يعمل على البطارية، عند {level}%. يُعاد تشغيل المقبس عند {low}%.',
-    sumWaitingOff: 'جارٍ الشحن، عند {level}%: يُطلب من المقبس أن ينطفئ.',
-    sumWaitingOn: 'على البطارية، عند {level}%: يُطلب من المقبس أن يعمل.',
-    sumOff: 'متوقفة. البطارية عند {level}%؛ لا يُبدَّل شيء.',
-    sumOffCharging: 'متوقفة. البطارية عند {level}% وتُشحن؛ لا يُبدَّل شيء.',
-    lastOn: 'آخر طلب: تشغيل، الساعة {time}. {result}', lastOff: 'آخر طلب: إطفاء، الساعة {time}. {result}',
-    outAnswered: 'ردّ المقبس بـ HTTP {status}.', outRefused: 'ردّ المقبس بـ HTTP {status}، لذلك لم يبدّل حالته.',
-    outRedirect: 'ردّ المقبس بإعادة توجيه (HTTP {status})، وهي لا تُتّبع. أدخل العنوان النهائي.',
-    outTimeout: 'لم يردّ المقبس في الوقت المحدد.', outTls: 'فشل الاتصال الآمن بالمقبس.', outUnreachable: 'تعذّر الوصول إلى المقبس.',
-    plugTitle: 'المقبس الذكي', plugHint: 'عنوانا الويب اللذان يشغّلان ويطفئان المقبس الموصول به الشاحن. يرسل الهاتف إليهما طلب {method}.',
-    addrOn: 'تشغيل', addrOff: 'إطفاء', notSet: 'غير محدد',
-    addrHidden: 'يظهر أول العنوان المحفوظ فقط. قد يحتوي باقيه على رمز سري، لذلك يبقى على الهاتف.',
-    setUp: 'إعداد', change: 'تغيير', remove: 'إزالة', testOn: 'اختبار «تشغيل»', testOff: 'اختبار «إطفاء»',
-    howTitle: 'كيف تعمل',
-    how1: 'لا يستطيع أندرويد إيقاف الشحن بنفسه دون صلاحيات الروت، لذلك يوصَل الشاحن بمقبس ذكي ويطلب الهاتف من المقبس أن يبدّل حالته.',
-    how2: 'ما دام الخادم يعمل، يفحص الهاتف بطاريته مرة كل دقيقة. إذا كان يُشحن وبلغ المستوى الأعلى طلب من المقبس أن ينطفئ. وإذا كان على البطارية ونزل إلى المستوى الأدنى طلب منه أن يعمل.',
-    how3: 'يصلح أي مقبس له عنوان ويب محلي. أمثلة:', howHa: 'أتمتتان عبر webhook، بطلب POST',
-    how4: 'إذا لم يستجب المقبس، يكرر الهاتف الطلب كل دقيقتين مهما طال الوقت. المقبس الذي يتعذّر الوصول إليه وهو مطفأ يترك البطارية تفرغ، لذلك يُفضَّل مقبس على شبكتك المحلية على مقبس يحتاج إلى الإنترنت.',
-    how5: 'لا تُتّبع إعادات التوجيه، ولا يُتّصل بشيء سوى العنوانين اللذين تدخلهما.',
-    toastOn: 'حماية البطارية تعمل', toastOff: 'حماية البطارية متوقفة', toastSaved: 'تم الحفظ', toastRemoved: 'أُزيل العنوانان',
-    toastTestOn: 'قبِل المقبس طلب «تشغيل»', toastTestOff: 'قبِل المقبس طلب «إطفاء»',
-    askOffTitle: 'إطفاء المقبس الآن؟', askOffText: 'ينقطع التيار عن الشاحن ويعمل الهاتف على بطاريته إلى أن يُعاد تشغيل المقبس.', askOffConfirm: 'إطفاء',
-    removeTitle: 'إزالة عنوانَي المقبس؟', removeText: 'تتوقف حماية البطارية ويُحذف العنوانان من الهاتف.',
-    cancel: 'إلغاء', save: 'حفظ',
-    dlgTitle: 'المقبس الذكي والمستويان', fOn: 'العنوان الذي يشغّل المقبس', fOff: 'العنوان الذي يطفئ المقبس',
-    fKeep: 'اتركه فارغًا للإبقاء على العنوان المحفوظ ({masked}).',
-    fMethod: 'الطلب', mGet: 'GET (Shelly، Tasmota)', mPost: 'POST (webhooks في Home Assistant)',
-    fLow: 'بدء الشحن عند (%)', fHigh: 'إيقاف الشحن عند (%)', fHint: '30 و80 مناسبان لهاتف موصول بالشاحن دائمًا.',
-    errLow: 'اجعل بدء الشحن بين 5% و90%.', errHigh: 'اجعل إيقاف الشحن بين 20% و100%.',
-    errGap: 'اترك {gap}% على الأقل بين المستويين، حتى لا يبدّل المقبس حالته كل بضع دقائق.',
-    errMethod: 'يجب أن يكون نوع الطلب GET أو POST.',
-    errOnUrl: 'يجب أن يكون عنوان «تشغيل» عنوان ويب، مثل {example}', errOffUrl: 'يجب أن يكون عنوان «إطفاء» عنوان ويب، مثل {example}',
-    errAction: 'اختبر «تشغيل» أو «إطفاء».', errNoOn: 'احفظ عنوان «تشغيل» أولًا.', errNoOff: 'احفظ عنوان «إطفاء» أولًا.',
-    errBusy: 'ما زال المقبس يردّ على طلب سابق. حاول مجددًا بعد لحظات.', errStopped: 'حماية البطارية لا تعمل. شغّل الخادم أولًا.',
-  },
+  }
 };
 /** Puts {name} values into a catalogue sentence. */
 const bgFill = (text, values = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => k in values ? String(values[k]) : m);
@@ -8809,7 +8496,7 @@ function bgBody(v, copy) {
 
 // ---- Battery guard ---------------------------------------------------------------------
 // Switches a smart plug so a phone that stays on its charger cycles between two levels. Polls while open for the level.
-// The page follows the browser language (batteryGuardCopy); the saved addresses arrive masked and are never shown in full.
+// Saved addresses arrive masked and are never shown in full.
 const bg = {s: null};
 const bgLocale = moduleConnectionLocale(), bgCopy = batteryGuardCopy[bgLocale];
 function bgChrome() {
@@ -8819,7 +8506,7 @@ function bgChrome() {
   $('#bgTitle').textContent = bgCopy.title; $('#bgSub').textContent = bgCopy.sub;
 }
 bgChrome();
-/** Digits stay Western in Arabic, like the levels and addresses beside them. */
+/** Format the last request time in English. */
 const bgTime = sec => new Intl.DateTimeFormat(bgLocale, {hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'}).format(new Date(sec * 1000));
 async function renderBattery() { bg.s = await api('battery-guard'); drawBattery(); }
 function drawBattery() {
@@ -8880,11 +8567,9 @@ registerPage('battery', renderBattery, 5000);
 
 
 // ---- Diagnostics -----------------------------------------------------------------------
-// A redacted plain-text report (GET /api/diagnostics, built by DiagnosticsCore.kt) for bug reports. The copy follows the browser language.
+// A redacted plain-text report (GET /api/diagnostics, built by DiagnosticsCore.kt) for bug reports.
 const diagnosticsCopy = {
-  en: {title: 'Diagnostics', hint: 'A report with logs for bug reports. Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing.', copy: 'Copy report', download: 'Download', copied: 'Report copied', downloaded: 'Report downloaded', logsCopy: 'Copy diagnostics'},
-  'pt-BR': {title: 'Diagnóstico', hint: 'Um relatório com logs para relatos de problemas. Senhas, chaves, tokens, endereços IP públicos, e-mails e IDs de dispositivo são removidos; confira antes de compartilhar.', copy: 'Copiar relatório', download: 'Baixar', copied: 'Relatório copiado', downloaded: 'Relatório baixado', logsCopy: 'Copiar diagnóstico'},
-  ar: {title: 'التشخيص', hint: 'تقرير يتضمن السجلات لإرفاقه ببلاغات الأخطاء. تتم إزالة كلمات المرور والمفاتيح والرموز وعناوين IP العامة وعناوين البريد الإلكتروني ومعرّفات الأجهزة؛ راجعه قبل مشاركته.', copy: 'نسخ التقرير', download: 'تنزيل', copied: 'تم نسخ التقرير', downloaded: 'تم تنزيل التقرير', logsCopy: 'نسخ التشخيص'},
+  en: {title: 'Diagnostics', hint: 'A report with logs for bug reports. Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing.', copy: 'Copy report', download: 'Download', copied: 'Report copied', downloaded: 'Report downloaded', logsCopy: 'Copy diagnostics'}
 };
 const diagLocale = moduleConnectionLocale(), diagText = diagnosticsCopy[diagLocale] || diagnosticsCopy.en;
 function diagChrome() {
@@ -8912,11 +8597,9 @@ async function diagnosticsDownload() {
 
 // ---- Log storage -----------------------------------------------------------------------
 // The "Keep logs in memory only" checkbox in Settings (memoryOnlyLogs in /api/settings, issue #146).
-// The copy follows the browser language, like Diagnostics.
+// English copy for the memory-only log setting.
 const logStorageCopy = {
-  en: {label: 'Keep logs in memory only', hint: "Spares the phone's storage. Service, install, SSH and web access logs are lost when the server restarts. Changing this restarts SSH."},
-  'pt-BR': {label: 'Manter logs só na memória', hint: 'Poupa o armazenamento do celular. Logs de serviços, instalações, SSH e acessos web se perdem quando o servidor reinicia. Alterar isto reinicia o SSH.'},
-  ar: {label: 'الاحتفاظ بالسجلات في الذاكرة فقط', hint: 'يقلّل الكتابة على تخزين الهاتف. تُفقد سجلات الخدمات والتثبيت وSSH والوصول إلى الويب عند إعادة تشغيل الخادم. يؤدي تغيير هذا الخيار إلى إعادة تشغيل SSH.'},
+  en: {label: 'Keep logs in memory only', hint: "Spares the phone's storage. Service, install, SSH and web access logs are lost when the server restarts. Changing this restarts SSH."}
 };
 function logStorageChrome() {
   const locale = logStorageCopy[moduleConnectionLocale()] ? moduleConnectionLocale() : 'en', text = logStorageCopy[locale];

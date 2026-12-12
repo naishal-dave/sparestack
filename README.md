@@ -14,8 +14,6 @@ The APK and desktop downloads require a SpareStack release. Until then, use the 
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[English](README.md) | [العربية](README.ar.md) | [繁體中文（台灣）](README.zh-TW.md)**
-
 **[Website](https://sparestack.example/) · [Video guides](https://sparestack.example/guides/) · [Download 1.2.0](https://github.com/audioly-music/sparestack/releases/tag/v1.2.0) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/audioly-music/sparestack/issues/new/choose)**
 
 That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. It can do more than
@@ -276,17 +274,7 @@ The phone app follows your wallpaper colours on Android 12+, or uses light, dark
 black themes. An idle Overview can become a dim, drifting clock. App lock protects the phone
 interface with a PIN or biometrics.
 
-**Languages.** The phone app starts in English. Its Overview, Settings, shared chrome and app-lock
-screens are also available in Brazilian Portuguese, Arabic and Traditional Chinese (Taiwan).
-Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
-the phone. English is the source catalogue and fallback. Direct Share, module search, selected module dialogs and the
-Battery guard page, the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese and Arabic. Most of
-the dashboard, app library, widget content and in-app help remain in English. The website has
-English and Brazilian Portuguese routes; the [Traditional Chinese README](README.zh-TW.md) covers
-the shipped phone-app translation and its current limits.
-The website homepage, FAQ, and community gallery are available in English and
-Brazilian Portuguese through the language selector.
-Coverage and the translation rules are in [docs/i18n.md](docs/i18n.md).
+The app, dashboard, and website use English. See [UI text conventions](docs/i18n.md).
 
 The dashboard ships inside the APK, so it works on your LAN without internet access. Pick
 sidebar, rail, top bar, split, focus or kiosk mode; choose a theme and arrange overview widgets.
@@ -634,8 +622,7 @@ webhook). While the server runs, the phone asks the plug to switch off at the up
 and redirects are not followed. The addresses can hold a token, so they stay on the phone: the
 dashboard shows only the host, and to change one you type it again. A request the plug doesn't
 answer is repeated every two minutes for as long as it takes. A plug that can't be reached
-while it is off still lets the battery run down, so prefer one on your own network. The page
-follows the browser language (English, Brazilian Portuguese, Arabic).
+while it is off still lets the battery run down, so prefer one on your own network.
 
 **Wake on LAN** sends magic packets to saved computers from wherever you can reach the
 dashboard. **Network tools** run on the phone: discovery, ping, traceroute, DNS, nmap, HTTP
@@ -791,7 +778,6 @@ emulator throughput is not evidence of real Wi-Fi performance.
 - 📱 [Share your phone](https://github.com/audioly-music/sparestack/discussions/categories/phones-benchmarks).
 - 📦 [Request a module](https://github.com/audioly-music/sparestack/discussions/categories/module-requests), or upvote an existing request.
 - 💡 [Suggest a feature](https://github.com/audioly-music/sparestack/issues/new?template=feature_request.yml).
-- 🌍 [Help translate](https://github.com/audioly-music/sparestack/discussions/categories/translations).
 - 🛠️ Add apps to [`apps.json`](app/src/main/assets/apps.json), fix a bug or improve the docs.
   Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 

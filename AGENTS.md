@@ -73,37 +73,9 @@ Choose the highest-priority driver that works cleanly inside unrooted Android/pr
   - **`Update all` / `apk` upgrade policy (replaces the earlier Option 3A full `shutdown(); launch()`):** Both single-app `ACTION_UPDATE` and `Update all` use `SupervisorCore.updateRestartGroup` to pause (`PausedApps`) and restart only target apps plus sibling installed `apk`-kind apps while `apk upgrade` runs (because `apk upgrade` replaces their primary packages/assets on disk and updates their `AppUpdates` status to `current`). Stamp apps, OCI/PyPI/manual apps, Alpine deploys, AI, and core daemons intentionally keep running during `apk upgrade`. `Supervisor.halt` stops multiple daemons under one shared `GRACE_MS` deadline (plus a short `KILL_WAIT_MS` reap window) before removing them from `daemons`. Keep pure diff/grouping/state logic in `SupervisorCore.kt` paired with `SupervisorCoreTest.kt`.
 - **Web & Phone UI parity:** `#modules` in `dashboard.html` and `AppsActivity.kt` must handle all five statuses consistently (`outdated`: enabled primary Update; `current`: disabled "Up to date"; `checking`: disabled "Checking…"; `error`: warning notice + clickable warning Update fallback; `unknown`: enabled default Update).
 
-## Localization (i18n)
+## UI text
 
-Read `docs/i18n.md` before adding or changing user-facing copy. **Every new user-visible UI string
-must be internationalizable from its first change.** Do not add visible copy as a literal and plan
-to translate it later.
-
-- Android: add every visible string to the English base resources and the matching resource file
-  under each supported locale (currently `values-pt-rBR/`) in the same change. This includes
-  `strings.xml`, widget/manifest labels, descriptions and accessibility text; use `getString(R.string.key)`
-  or `resources.getQuantityString(...)` at call sites. English is the source catalogue and fallback;
-  a fresh app defaults to English, and PT-BR remains selectable.
-- Website and web UI: put copy in the surface's locale catalogue/locale route and provide the same
-  UI in English and PT-BR for any new or changed page/component. Follow the route/catalogue pattern
-  documented in `docs/i18n.md`; keep the language selector, canonical URLs and `hreflang` links in
-  sync. Do not create language-specific FAQ questions as a substitute for locale selection.
-- Keep all supported catalogues in parity for keys, placeholders, plurals and accessible names;
-  Android lint must pass without suppressing missing translations for visible strings.
-  New language catalogues must include every visible string for that surface before the language is
-  offered. A missing entry may use English fallback only when the surface's documented fallback
-  mechanism is in use; it must not silently omit the key from a supported catalogue.
-- **Use resources at call sites:** no user-facing literal in Android `design.*`, sheet titles,
-  snackbars, content descriptions or validation messages. Preserve placeholders (`%1$s`, `%1$d`)
-  exactly; use `<plurals>` for counts.
-- **Migrate whole screens, not lines.** Add an Android screen to `tests/i18n-migrated.txt` only
-  when every visible string is translated.
-- **Do not translate:** app ids, JSON keys, API names, shell/log output, user data, upstream product
-  names (Caddy, Tailscale, Cloudflare, MCP, SSH, SFTP, SOCKS5, APK) or URLs.
-- **Verify** catalogue parity and page routes with `node --test tests/i18n.test.cjs`, all Node tests,
-  and Android resource/unit checks as described in `docs/i18n.md`. Update its coverage table and
-  README/site copy for actual shipped coverage. Never claim full product localization while any
-  major surface remains English.
+SpareStack uses English. Keep Android UI copy in its base string and plural resources. Preserve positional placeholders and accessible names, and validate website links, labels, and canonical URLs. See [UI text conventions](docs/i18n.md).
 
 ## Testing Standards
 
@@ -153,7 +125,7 @@ When changing `apps.json`, `media-stack.sh`, or module endpoints:
    relevant catalog tests. Bundle its dashboard logo under `app/src/main/assets/module-icons/<id>.png`
    (and list it in `MODULE_LOGOS` in `dashboard.html`, `THIRD_PARTY.md`, and `app/src/main/assets/module-icons/LICENSES.txt`).
    Update the README service and resource tables and describe first-run setup, media paths and
-   access requirements. Keep the English and PT-BR homepage copy in sync and follow `docs/i18n.md`
+   access requirements. Keep the homepage copy in sync and follow `docs/i18n.md`
    for any Android or dashboard strings.
 3. **Exercise the shipped install path.** Use `tools/setup-dev.sh --emulator` if needed, then
    `source tools/dev.sh && ./gradlew assembleDebug`. Install the debug APK on a test emulator,

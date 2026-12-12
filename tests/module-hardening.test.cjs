@@ -83,18 +83,18 @@ test('Home Assistant keeps the pypi driver and the musllinux index', () => {
   assert.match(byId.homeassistant.install, /wheels\.home-assistant\.io\/musllinux-index/);
 });
 
-test('setup notice copy: same placeholder and locales, dismiss posts to the module', () => {
+test('setup notice copy: English placeholder, dismiss posts to the module', () => {
   const start = script.indexOf('const setupNoticeCopy');
   const end = script.indexOf('function moduleConnectionLocale()');
   const ctx = vm.createContext({esc: s => String(s ?? ''), icon: n => `<i-${n}/>`});
   vm.runInContext(script.slice(start, end) + '\nthis.copy = setupNoticeCopy; this.html = setupNoticeHtml;', ctx);
-  assert.deepEqual(Object.keys(ctx.copy).sort(), ['ar', 'en', 'pt-BR']);
+  assert.deepEqual(Object.keys(ctx.copy).sort(), ['en']);
   for (const c of Object.values(ctx.copy)) { assert.match(c.text, /%1/); assert.ok(c.dismiss); }
   assert.equal(ctx.html({setupNotice: false, id: 'immich', name: 'Immich'}, 'en'), '');
   const en = ctx.html({setupNotice: true, id: 'immich', name: 'Immich'}, 'en');
   assert.match(en, /first person to open Immich becomes its administrator/);
   assert.match(en, /data-act="dismissSetupNotice" data-id="immich"/);
-  assert.match(ctx.html({setupNotice: true, id: 'immich', name: 'Immich'}, 'ar'), /dir="rtl"/);
+  assert.match(ctx.html({setupNotice: true, id: 'immich', name: 'Immich'}, 'ar'), /lang="en"/);
   assert.match(ctx.html({setupNotice: true, id: 'immich', name: 'Immich'}, 'fr'), /lang="en"/);
 
   const a = script.indexOf('  dismissSetupNotice:');
@@ -105,8 +105,8 @@ test('setup notice copy: same placeholder and locales, dismiss posts to the modu
   assert.deepEqual(calls, [['modules/romm/dismiss-setup-notice', 'POST']]);
 });
 
-test('the Android catalogues carry the setup notice in every locale with the same placeholder', () => {
-  for (const d of ['values', 'values-pt-rBR', 'values-ar', 'values-es', 'values-zh-rTW']) {
+test('the Android setup notice retains its placeholder', () => {
+  for (const d of ['values']) {
     const xml = fs.readFileSync(`app/src/main/res/${d}/strings.xml`, 'utf8');
     assert.match(xml, /name="apps_setup_notice">[^<]*%1\$s/, d);
     assert.match(xml, /name="apps_setup_notice_dismiss">[^<]+</, d);

@@ -11,7 +11,6 @@ import android.provider.Settings
 import android.view.View
 import org.json.JSONObject
 import java.io.File
-import java.util.Locale
 
 /** Phone settings, grouped by topic; edits happen in bottom sheets and apply when saved. */
 class SettingsActivity : MobileActivity() {
@@ -49,20 +48,6 @@ class SettingsActivity : MobileActivity() {
         super.onCreate(savedInstanceState)
         cfg = Config(this)
         val page = design.page(SettingsActivity::class.java, getString(R.string.nav_settings))
-
-        // Language (applies to the phone app only; the web dashboard and help pages stay English)
-        val language = design.group(page, getString(R.string.settings_language))
-        language.item(design.listRow(Icon.Globe, getString(R.string.settings_language),
-            getString(R.string.settings_language_body), value = languageName(cfg.language)) {
-            val values = LocaleCore.offered
-            val follows = if (LocaleCore.pinned(cfg.language)) null else
-                getString(R.string.settings_language_follows, languageName(LocaleCore.effective(cfg.language, Locale.getDefault())))
-            design.choose(getString(R.string.settings_language), values.map { languageName(it) to null },
-                values.indexOf(cfg.language), follows) { i ->
-                cfg.language = values[i]
-                ui.postDelayed({ recreate() }, 180)
-            }
-        }.view)
 
         // Display
         val look = design.group(page, getString(R.string.settings_display))
@@ -249,15 +234,6 @@ class SettingsActivity : MobileActivity() {
     }
 
     /** A language preference as the label shown in Settings. */
-    private fun languageName(pref: String): String = when (LocaleCore.normalize(pref)) {
-        LocaleCore.ENGLISH -> getString(R.string.settings_language_english)
-        LocaleCore.PORTUGUESE_BRAZIL -> getString(R.string.settings_language_portuguese)
-        LocaleCore.ARABIC -> getString(R.string.settings_language_arabic)
-        LocaleCore.TRADITIONAL_CHINESE -> getString(R.string.settings_language_chinese)
-        LocaleCore.SPANISH -> getString(R.string.settings_language_spanish)
-        else -> getString(R.string.settings_language_system)
-    }
-
     /** "Immediately" or "After 5 minutes", for the lock-after sheet. */
     private fun lockLabel(seconds: Int): String {
         if (seconds == 0) return getString(R.string.settings_lock_immediately)

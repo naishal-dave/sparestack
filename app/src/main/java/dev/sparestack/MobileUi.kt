@@ -60,16 +60,10 @@ enum class Haptic { Confirm, Reject, ToggleOn, ToggleOff, Tick }
 /** What sits at the end of a list row. */
 enum class Trailing { None, Chevron, External }
 
-/**
- * Per-app language without AppCompat: a screen is built on a context whose configuration
- * carries the chosen locale, so every `getString` and layout inflation uses it.
- * "Follow the phone" returns the base context untouched, except Arabic phones (Western digits)
- * and Chinese phones (the zh-TW catalogue or English fallback; see [LocaleCore.followed]).
- */
+/** Apply the app’s English locale even if the system locale is different. */
 object AppLocale {
-    fun wrap(base: Context, pref: String): Context {
-        val tag = LocaleCore.tag(pref) ?: LocaleCore.followed(Locale.getDefault()) ?: return base
-        val locale = Locale.forLanguageTag(tag)
+    fun wrap(base: Context): Context {
+        val locale = Locale.ENGLISH
         val config = Configuration()
         config.setLocale(locale)
         config.setLayoutDirection(locale)
@@ -1184,17 +1178,15 @@ open class MobileActivity : Activity() {
     protected lateinit var design: MobileUi
     private var appearance = ""
     private var dynamic = true
-    private var language = LocaleCore.SYSTEM
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLocale.wrap(newBase, Config(newBase).language))
+        super.attachBaseContext(AppLocale.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val cfg = Config(this)
         appearance = cfg.appearance
         dynamic = cfg.dynamicColor
-        language = cfg.language
         setTheme(if (MobileUi.dark(this)) R.style.AppThemeDark else R.style.AppTheme)
         super.onCreate(savedInstanceState)
         design = MobileUi(this)
@@ -1205,7 +1197,7 @@ open class MobileActivity : Activity() {
         super.onResume()
         if (!AppLock.requireUnlock(this)) return
         val cfg = Config(this)
-        if (appearance != cfg.appearance || dynamic != cfg.dynamicColor || language != cfg.language) { recreate(); return }
+        if (appearance != cfg.appearance || dynamic != cfg.dynamicColor) { recreate(); return }
         onResumeUnlocked()
     }
 

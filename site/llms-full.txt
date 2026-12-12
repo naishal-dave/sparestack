@@ -14,7 +14,7 @@ SpareStack is an Android home server app that runs without root or Termux. Insta
 Android 8+ (API 26). APKs: arm64-v8a, armeabi-v7a, x86_64 and universal. A 64-bit phone is recommended and required for Immich and local llama.cpp. Per-ABI APKs are about 50 to 60 MB and the universal APK is larger. Apps and AI models download separately. SpareStack Desktop is a small Rust binary, about 1 MB on Linux; sizes vary by platform. Leave free storage for the selected apps: Jellyfin roughly 420 MB, Immich roughly 1.6 GB and Home Assistant roughly 900 MB before media. These are approximate installation figures, not fixed download sizes.
 
 ## Phone app languages
-The phone app defaults to English. Settings → Language offers Português (Brasil) and System default to follow the phone. Overview, Settings, app lock and shared navigation are localized. The public homepage and FAQ have English and PT-BR routes with a language selector; the web dashboard, Dock, widgets, app library and other help pages remain English. Localization coverage and contribution rules: https://github.com/OWNER/sparestack/blob/main/docs/i18n.md
+The app, dashboard, and website use English.
 
 ## What changed in 1.2.0
 Android 9 is supported. Direct Share accepts up to 32 files at once and uses temporary browser disk storage for large transfers over trusted HTTPS in Safari. filex adds file requests, share links and WebDAV on port 5212. Minecraft (Paper) hosts Java Edition 1.21.4 on TCP 25565. The Windows 10 companion starts without the Windows 11 virtual-camera API.

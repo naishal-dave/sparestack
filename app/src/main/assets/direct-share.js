@@ -36,79 +36,7 @@ const shareCopy = {
     tooLarge: 'To receive more than {limit}, open Direct Share at a trusted HTTPS address in a browser with disk storage.',
     saveError: 'Could not open the destination file. Choose another location and try again.',
     progress: '{bytes} of {total} · {rate}/s',
-  },
-  'pt-BR': {
-    title: 'Compartilhamento direto',
-    lead: 'Abra esta página nos dois dispositivos e escolha para quem enviar.',
-    devices: 'Dispositivos disponíveis', thisDevice: 'Este dispositivo: {name}',
-    looking: 'Buscando dispositivos…', none: 'Abra o compartilhamento direto em outro dispositivo nesta rede.',
-    busyPeer: '{name} está ocupado', choosePeer: 'Conectar a {name}', peerLeft: 'O dispositivo está ocupado ou saiu. Tente novamente.',
-    computer: 'Computador {code}', phone: 'Celular {code}', tablet: 'Tablet {code}', browser: 'Navegador {code}',
-    lanHttp: 'Os arquivos são criptografados em trânsito. Nesta página HTTP, não é possível verificar a identidade dos dispositivos. Use uma rede de confiança.',
-    lanOnly: 'Abra o mesmo endereço do compartilhamento direto nos dois dispositivos da rede local.',
-    create: 'Criar convite', join: 'Aceitar convite', disconnect: 'Desconectar', dashboard: 'Abrir painel',
-    inviteLabel: 'Link de convite de uso único', copy: 'Copiar link', copied: 'Convite copiado.',
-    copyManually: 'Selecione e copie o link de convite.',
-    https: 'Abra esta página em um endereço HTTPS confiável. Use seu proxy reverso HTTPS ou ative o endereço HTTPS privado do painel com o Tailscale.',
-    unsupported: 'Este navegador não aceita transferências diretas. Experimente um navegador atualizado.',
-    signIn: 'Entre no painel neste endereço e volte para criar um convite.',
-    inviteReady: 'Envie este link em particular para o outro dispositivo. O link expira em cinco minutos.',
-    inviteReceived: 'Aceite este convite para se conectar ao outro navegador.',
-    expired: 'Este convite expirou ou já foi usado. Peça um novo link.',
-    busy: 'Há convites abertos demais. Aguarde até que um convite expire e tente novamente.',
-    connecting: 'Buscando uma conexão direta entre os dispositivos…',
-    connected: 'Conexão direta e criptografada ativa.', connectedTo: 'Conectado a {name}.',
-    noPath: 'Não foi possível estabelecer uma conexão direta. Confira se os dispositivos estão na mesma rede e conseguem se comunicar.',
-    closed: 'Conexão encerrada.',
-    offline: 'Não foi possível acessar o SpareStack para concluir o pareamento. Tente um novo convite.',
-    protocol: 'A transferência foi interrompida. Reconecte para tentar novamente.',
-    sendTitle: 'Enviar arquivos', receiveTitle: 'Transferência a receber', choose: 'Escolher arquivos', send: 'Enviar',
-    batchName: '{count} arquivos', selectionLimit: 'Escolha até {limit} arquivos por transferência.',
-    accept: 'Aceitar', decline: 'Recusar', download: 'Baixar {name}',
-    awaiting: 'Aguardando a confirmação do outro dispositivo…', finishing: 'Aguardando o outro dispositivo terminar de salvar…',
-    sent: 'Recebido pelo outro dispositivo.', declined: 'O outro dispositivo recusou a transferência.',
-    saved: 'Transferência salva.', ready: 'Transferência recebida e pronta para baixar.', clearDownloads: 'Limpar downloads',
-    downloadFirst: 'Limpe os downloads anteriores quando terminar de salvá-los.',
-    tooLarge: 'Para receber mais de {limit}, abra o compartilhamento direto em um endereço HTTPS confiável, em um navegador com armazenamento em disco.',
-    saveError: 'Não foi possível abrir o arquivo de destino. Escolha outro local e tente novamente.',
-    progress: '{bytes} de {total} · {rate}/s',
-  },
-  ar: {
-    title: 'المشاركة المباشرة',
-    lead: 'افتح هذه الصفحة على الجهازين، ثم اختر الجهاز الذي تريد الإرسال إليه.',
-    devices: 'الأجهزة المتاحة', thisDevice: 'هذا الجهاز: {name}',
-    looking: 'جارٍ البحث عن أجهزة…', none: 'افتح المشاركة المباشرة على جهاز آخر على هذه الشبكة.',
-    busyPeer: '{name} مشغول', choosePeer: 'الاتصال بـ {name}', peerLeft: 'ذلك الجهاز مشغول أو غادر. حاول مجددًا.',
-    computer: 'حاسوب {code}', phone: 'هاتف {code}', tablet: 'جهاز لوحي {code}', browser: 'متصفح {code}',
-    lanHttp: 'الملفات مشفّرة أثناء النقل. على صفحة HTTP هذه لا يمكن التحقق من هوية الأجهزة. استخدمها على شبكة تثق بها.',
-    lanOnly: 'افتح عنوان المشاركة المباشرة نفسه على الجهازين من الشبكة المحلية.',
-    create: 'إنشاء دعوة', join: 'قبول الدعوة', disconnect: 'قطع الاتصال', dashboard: 'فتح لوحة التحكم',
-    inviteLabel: 'رابط دعوة يُستخدم مرة واحدة', copy: 'نسخ الرابط', copied: 'تم نسخ الدعوة.',
-    copyManually: 'حدّد رابط الدعوة وانسخه.',
-    https: 'افتح هذه الصفحة على عنوان HTTPS موثوق. استخدم وكيل HTTPS العكسي الموجود لديك أو فعّل عنوان HTTPS الخاص بلوحة التحكم عبر Tailscale.',
-    unsupported: 'هذا المتصفح لا يدعم نقل الملفات المباشر. جرّب متصفحًا حديثًا.',
-    signIn: 'سجّل الدخول إلى لوحة التحكم على هذا العنوان، ثم عُد لإنشاء دعوة.',
-    inviteReady: 'أرسل هذا الرابط بشكل خاص إلى الجهاز الآخر. تنتهي صلاحيته بعد خمس دقائق.',
-    inviteReceived: 'اقبل هذه الدعوة للاتصال بالمتصفح الآخر.',
-    expired: 'انتهت صلاحية هذه الدعوة أو سبق استخدامها. اطلب رابطًا جديدًا.',
-    busy: 'هناك دعوات مفتوحة كثيرة. انتظر حتى تنتهي صلاحية إحداها ثم حاول مجددًا.',
-    connecting: 'جارٍ البحث عن مسار مباشر بين الجهازين…',
-    connected: 'الاتصال المباشر المشفّر يعمل.', connectedTo: 'متصل بـ {name}.',
-    noPath: 'تعذّر إنشاء اتصال مباشر. تأكد أن الجهازين على الشبكة نفسها ويستطيع كل منهما الوصول إلى الآخر.',
-    closed: 'أُغلق الاتصال.',
-    offline: 'تعذّر الوصول إلى SpareStack لإكمال الإقران. جرّب دعوة جديدة.',
-    protocol: 'انقطع النقل. أعد الاتصال للمحاولة مجددًا.',
-    sendTitle: 'إرسال ملفات', receiveTitle: 'نقل وارد', choose: 'اختيار ملفات', send: 'إرسال',
-    batchName: 'عدد الملفات: {count}', selectionLimit: 'اختر ما يصل إلى {limit} ملفًا لكل عملية نقل.',
-    accept: 'قبول', decline: 'رفض', download: 'تنزيل {name}',
-    awaiting: 'بانتظار قبول الجهاز الآخر…', finishing: 'بانتظار انتهاء الجهاز الآخر من الحفظ…',
-    sent: 'اكتمل الاستلام على الجهاز الآخر.', declined: 'رفض الجهاز الآخر عملية النقل.',
-    saved: 'تم الحفظ.', ready: 'المحتوى المستلَم جاهز للتنزيل.', clearDownloads: 'مسح قائمة التنزيلات',
-    downloadFirst: 'امسح قائمة التنزيلات السابقة بعد الانتهاء من الحفظ.',
-    tooLarge: 'لاستقبال أكثر من {limit}، افتح المشاركة المباشرة عبر عنوان HTTPS موثوق في متصفح يتيح التخزين على القرص.',
-    saveError: 'تعذّر فتح الملف الوجهة. اختر موقعًا آخر وحاول مجددًا.',
-    progress: '{bytes} من {total} · {rate}/ث',
-  },
+  }
 };
 
 const channelName = 'sparestack-direct-share-v1';
@@ -468,7 +396,7 @@ async function signalRequest(action, body = {}, {keepalive = false, signal} = {}
 }
 
 function directShare() {
-  const locale = /^pt(?:-|$)/i.test(navigator.language) ? 'pt-BR' : /^ar(?:-|$)/i.test(navigator.language) ? 'ar' : 'en';
+  const locale = 'en';
   const copy = (key, values = {}) => shareCopy[locale][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
   const number = new Intl.NumberFormat(locale, {maximumFractionDigits: 1, numberingSystem: 'latn'});
   const byId = id => document.getElementById(id);
@@ -489,7 +417,6 @@ function directShare() {
     return `${number.format(bytes)} ${['B', 'KiB', 'MiB', 'GiB', 'TiB'][unit]}`;
   };
   document.documentElement.lang = locale;
-  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   document.title = `${copy('title')} · SpareStack`;
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = copy(node.dataset.copy); });
 

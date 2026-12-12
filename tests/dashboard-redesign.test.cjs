@@ -30,7 +30,7 @@ test('SSH command and setup guides use the selected phone port', async () => {
   const tunnel = vm.runInContext('GUIDES.tunnel.steps.at(-1).html()', context); // ext is needed by this step
   assert.match(tunnel, /port 2222/);
 });
-test('the Mosquitto card localizes connection details and reads them on demand', async () => {
+test('the Mosquitto card displays connection details and reads them on demand', async () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
   const requests = [], errors = [], form = {innerHTML: '', replaceChildren() { this.innerHTML = ''; }};
@@ -44,8 +44,8 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   vm.runInContext(script.slice(start, end), ctx);
   const card = vm.runInContext(`modules = {job: {running: false}}; modCard({id: 'mosquitto', name: 'Eclipse Mosquitto',
     kind: 'app', installed: true, enabled: true, port: 18830, openable: false, hasConnection: true})`, ctx);
-  assert.match(card, /Broker MQTT.*automação residencial/);
-  assert.match(card, /Dados de conexão/);
+  assert.match(card, /MQTT broker.*smart home/);
+  assert.match(card, /Connection details/);
   assert.doesNotMatch(card, />Open</);
   assert.deepEqual(requests, []);
   const action = script.slice(script.indexOf('  modConnection: b =>'), script.indexOf('  async updateMod(b)'));
@@ -53,7 +53,7 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   assert.deepEqual(requests, ['modules/mosquitto/connection']);
   assert.equal(dialog.open, true);
   assert.match(form.innerHTML, /remote-phone\.local/);
-  assert.match(form.innerHTML, /Senha padrão/);
+  assert.match(form.innerHTML, /Default password/);
   assert.match(form.innerHTML, /&lt;secret>/);
   assert.deepEqual(errors, []);
   dialog.onclose();
@@ -438,14 +438,14 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   });
   assert.match(ctx.exports.htmlCalls.get('#ovServices'), /http:\/\/192\.168\.1\.50:13378/);
 
-  // PT-BR card & appLoginDialog copy + cleanup
+  // A non-English browser still sees English copy
   const ptCtx = makeCtx('pt-BR');
   ptCtx.exports.setModules({job: {running: false}, core: [], apps: [absPending]});
   const ptCard = ptCtx.exports.modCard(absPending);
-  assert.match(ptCard, /Ouça audiolivros e podcasts/);
-  assert.match(ptCard, /A reprodução direta usa pouca CPU/);
-  assert.match(ptCard, /a porta 13378 fica fechada/);
-  assert.match(ptCard, /Configurar login/);
+  assert.match(ptCard, /audiobooks and podcasts/);
+  assert.match(ptCard, /Direct playback/);
+  assert.match(ptCard, /port 13378/i);
+  assert.match(ptCard, /Set up login/);
 
   const dlgSlice = script.slice(script.indexOf('function appLoginDialog(x)'), script.indexOf('async function setupAppLogin(b)'));
   const form = {
@@ -466,11 +466,11 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   vm.runInContext(modSlice + '\n' + dlgSlice + '\nthis.appLoginDialog = appLoginDialog;', dlgCtx);
   const dlgPromise = dlgCtx.appLoginDialog(absPending);
   assert.equal(dialog.open, true);
-  assert.match(form.innerHTML, /Configurar login do Audiobookshelf/);
-  assert.match(form.innerHTML, /A porta 13378 fica fechada/);
-  assert.match(form.innerHTML, /Usuário/);
-  assert.match(form.innerHTML, /Confirmar senha/);
-  assert.match(form.innerHTML, /Criar login/);
+  assert.match(form.innerHTML, /Set up Audiobookshelf login/);
+  assert.match(form.innerHTML, /port 13378/i);
+  assert.match(form.innerHTML, /Username/);
+  assert.match(form.innerHTML, /Confirm password/);
+  assert.match(form.innerHTML, /Create login/);
   dialog.returnValue = 'ok';
   dialog.onclose();
   assert.deepEqual(JSON.parse(JSON.stringify(await dlgPromise)), {
@@ -614,39 +614,28 @@ test('the Tailscale card links each app route and warns about port conflicts', (
   assert.doesNotMatch(quiet, /Two routes share one address/);
 });
 
-test('the app route copy is translated for every dashboard locale', () => {
+test('Tailscale app route copy contains the English public access warning', () => {
   const start = script.indexOf('const tailscaleServeCopy =');
   const end = script.indexOf('function tailscaleInfo', start);
   const ctx = vm.createContext({});
   vm.runInContext(script.slice(start, end) + '\nthis.copy = tailscaleServeCopy;', ctx);
-  const en = ctx.copy.en;
-  for (const locale of ['pt-BR', 'ar']) {
-    assert.deepEqual(Object.keys(ctx.copy[locale]).sort(), Object.keys(en).sort(), `${locale} keys must match English`);
-    for (const [key, value] of Object.entries(ctx.copy[locale])) {
-      assert.ok(value.trim().length > 0, `${locale}.${key} is empty`);
-      assert.equal(value.includes('%1'), en[key].includes('%1'), `${locale}.${key} must keep the placeholder`);
-    }
-    // Product wording stays, everything the user reads is translated.
-    for (const key of ['appRoutes', 'appRoutesHint', 'optOff', 'optFunnel', 'conflict']) {
-      assert.notEqual(ctx.copy[locale][key], en[key], `${locale}.${key} is still English`);
-    }
-  }
+  assert.deepEqual(Object.keys(ctx.copy), ['en']);
+  assert.match(ctx.copy.en.appRoutesHint, /anyone on the internet/);
+  assert.match(ctx.copy.en.conflict, /%1/);
 });
 
 test('turning an app Public asks first, in the dashboard language, and the hint warns about it', async () => {
   const start = script.indexOf('// ---- Tailscale');
   const end = script.indexOf('// ---- Setup guides', start);
   const asked = [];
-  let language = 'en';
   const tailscale = {appRoutes: {jellyfin: 'funnel', filex: 'tailnet'}};
   const ctx = vm.createContext({
     esc: s => String(s ?? ''), icon: name => `<i-${name}/>`,
-    moduleConnectionLocale: () => language,
+    moduleConnectionLocale: () => 'en',
     findMod: id => id === 'tailscale' ? {id, tailscale} : {id, name: {filex: 'Filex', immich: 'Immich'}[id]},
     ask: async options => { asked.push(options); return {}; },
   });
   vm.runInContext(script.slice(start, end) + '\nthis.confirm = confirmPublicRoutes; this.copy = tailscaleServeCopy;', ctx);
-  for (const locale of ['en', 'pt-BR', 'ar']) assert.match(ctx.copy[locale].appRoutesHint, locale === 'en' ? /anyone on the internet/ : /\S/, locale);
   assert.match(ctx.copy.en.appRoutesHint, /Only choose it for apps with their own login/);
   // Already Public (jellyfin), switched off, or only Tailnet: no prompt.
   assert.equal(await ctx.confirm({appRoutes: {jellyfin: 'funnel', filex: 'tailnet', immich: 'off'}}), true);
@@ -655,10 +644,9 @@ test('turning an app Public asks first, in the dashboard language, and the hint 
   assert.equal(asked.length, 1);
   assert.match(asked[0].text, /Filex, Immich/);
   assert.equal(asked[0].danger, true);
-  language = 'pt-BR';
   await ctx.confirm({appRoutes: {filex: 'funnel'}});
-  assert.equal(asked[1].confirm, 'Tornar público');
-  assert.equal(asked[1].locale, 'pt-BR');
+  assert.equal(asked[1].confirm, 'Make public');
+  assert.equal(asked[1].locale, 'en');
   vm.runInContext('ask = async () => null', ctx);
   assert.equal(await ctx.confirm({appRoutes: {filex: 'funnel'}}), false, 'cancelling must stop the save');
 });
@@ -768,16 +756,14 @@ test('direct-link paths tolerate percent-encoding', () => {
   assert.equal(soloContext({pathname: '/files%2Fx'}).soloTab, null);
   assert.equal(soloContext({pathname: '/%E0%A4%A'}).soloTab, null, 'a malformed escape must not throw');
 });
-test('direct-link copy has the same keys in English, Portuguese and Arabic, and the menu uses it', () => {
+test('direct-link menus use English copy', () => {
   const catalogue = vm.runInContext(`${soloSlice.slice(soloSlice.indexOf('const directLinkCopy'), soloSlice.indexOf('const directLinkText'))}\ndirectLinkCopy`, vm.createContext({}));
-  const keys = Object.keys(catalogue.en).sort();
-  assert.deepEqual(Object.keys(catalogue).sort(), ['ar', 'en', 'pt-BR']);
-  for (const lang of ['pt-BR', 'ar']) assert.deepEqual(Object.keys(catalogue[lang]).sort(), keys, lang);
+  assert.deepEqual(Object.keys(catalogue).sort(), ['en']);
   const t = soloContext({pathname: '/', language: 'pt-BR'});
   t.contextmenu({target: {closest: () => t.link('ai')}, preventDefault() {}});
-  assert.deepEqual([...t.menus[0].items].map(i => i.label), ['Abrir em nova guia', 'Copiar link direto']);
+  assert.deepEqual([...t.menus[0].items].map(i => i.label), ['Open in new tab', 'Copy direct link']);
   t.menus[0].items[1].run();
-  assert.equal(t.copied[0].what, 'Link direto copiado');
+  assert.equal(t.copied[0].what, 'Direct link copied');
 });
 
 test('the dashboard nav, its direct links and DirectLinksCore.kt list the same menus', () => {

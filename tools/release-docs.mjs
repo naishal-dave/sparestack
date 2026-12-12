@@ -101,13 +101,11 @@ export function releaseDownloads(releases) {
 }
 
 function putReleaseDownloads(root, total) {
-  for (const [page, locale] of [['index.html', 'en-US'], ['pt-br/index.html', 'pt-BR']]) {
-    const file = path.join(root, 'site', page);
-    const text = fs.readFileSync(file, 'utf8');
-    const slot = 'data-release-downloads hidden><strong></strong>';
-    if (!text.includes(slot)) throw new Error(`missing download total in ${page}`);
-    fs.writeFileSync(file, text.replace(slot, `data-release-downloads><strong>${total.toLocaleString(locale)}</strong>`));
-  }
+  const file = path.join(root, 'site', 'index.html');
+  const text = fs.readFileSync(file, 'utf8');
+  const slot = 'data-release-downloads hidden><strong></strong>';
+  if (!text.includes(slot)) throw new Error('missing download total in the homepage');
+  fs.writeFileSync(file, text.replace(slot, 'data-release-downloads><strong>' + total.toLocaleString('en-US') + '</strong>'));
 }
 
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

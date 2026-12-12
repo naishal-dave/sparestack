@@ -5,6 +5,8 @@ What changed in each SpareStack release, newest first. Each release also has ful
 
 ## 1.2.1
 
+- First signed SpareStack release. The Android app, dashboard, Direct Share, and website use English.
+
 - Updating, installing, enabling or disabling a module, and most setting changes, now restart only the services they affect. Other modules, SSH sessions, streams and tunnels keep running instead of the whole server restarting.
 - Add the OpenTubeX sync server module (#132).
 - Add **Keep logs in memory only** (Settings → Server), off by default: service, install, Caddy access, SSH session and MCP audit logs stay in memory and are lost on restart (#146). With it off, logs are now written every few seconds instead of line by line, which cuts storage writes.
