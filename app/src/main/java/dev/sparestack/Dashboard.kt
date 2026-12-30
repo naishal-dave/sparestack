@@ -284,7 +284,7 @@ class Dashboard(private val ctx: Context) {
                 java.util.zip.GZIPOutputStream(out).use { z -> ctx.assets.open("vendor/$name").use { it.copyTo(z) } }
             }.toByteArray()
         }
-        val type = when { name.endsWith(".woff2") -> "font/woff2"; name.endsWith(".css") -> "text/css"; else -> "text/javascript" }
+        val type = when { name.endsWith(".ttf") -> "font/ttf"; name.endsWith(".woff2") -> "font/woff2"; name.endsWith(".css") -> "text/css"; else -> "text/javascript" }
         val headers = mapOf("Cache-Control" to "max-age=2592000, immutable", "Vary" to "Accept-Encoding")
         return if (r.headers["accept-encoding"].orEmpty().contains("gzip")) Response(200, gz, type, headers + ("Content-Encoding" to "gzip"))
         else Response(200, ctx.assets.open("vendor/$name").use { it.readBytes() }, type, headers)
@@ -1663,7 +1663,7 @@ class Dashboard(private val ctx: Context) {
         }
 
         private const val COOKIE = "sparestack_session"
-        private val VENDOR = setOf("xterm.js", "xterm.css", "addon-fit.js", "JetBrainsMono-Regular.woff2")
+        private val VENDOR = setOf("xterm.js", "xterm.css", "addon-fit.js", "JetBrainsMono-Regular.woff2", "manrope.ttf")
 
         private val SECURITY_HEADERS = mapOf(
             "Content-Security-Policy" to "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",

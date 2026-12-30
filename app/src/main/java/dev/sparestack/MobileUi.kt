@@ -153,11 +153,15 @@ class MobileUi(val activity: Activity) {
     fun row() = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; isBaselineAligned = false }
 
     fun TextView.style(s: TypeStyle) {
-        textSize = s.size; typeface = s.typeface; letterSpacing = s.tracking
+        textSize = s.size; typeface = weighted(manrope, s.weight); letterSpacing = s.tracking
         val lh = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, s.line, resources.displayMetrics).toInt()
         // Android 8 has no setLineHeight; it does the same thing with extra line spacing.
         if (Build.VERSION.SDK_INT >= 28) lineHeight = lh
         else paint.getFontMetricsInt(null).let { if (lh != it) setLineSpacing((lh - it).toFloat(), 1f) }
+    }
+
+    private val manrope by lazy {
+        android.graphics.Typeface.createFromAsset(activity.assets, "vendor/manrope.ttf")
     }
 
     fun text(value: CharSequence, style: TypeStyle = TypeStyle.BodyMedium, color: Int = p.onSurface) : TextView = UiText(activity, rtl).apply {

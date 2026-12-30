@@ -1,0 +1,44 @@
+@font-face{font-family:Manrope;src:url(/manrope.ttf) format("truetype");font-weight:200 800;font-display:swap}
+.lake-home{font-family:Manrope,system-ui,sans-serif}
+.lake-home .header{position:absolute;inset:0 0 auto;color:white;border:none;background:none;backdrop-filter:none}
+.lake-home .nav{min-height:100px}
+.lake-home .nav nav a{color:white;font-weight:600;font-size:16px}
+.lake-home .nav nav .nav-download{border:0;border-bottom:1px solid #fff9;padding:8px 0;display:inline-flex;gap:10px;align-items:center}
+.lake-home .nav nav a:hover{color:#bafbd0}
+.lake-home .brand{font-weight:800;color:white;font-size:25px;gap:7px}
+.lake-home .brand img{width:38px;height:38px;border-radius:12px}
+.lake-hero{background:linear-gradient(90deg,#041a19c7,#0a231d48 52%,transparent 80%),linear-gradient(#0b211e90,transparent 34%,#051e1824 70%,#09252153),url(/media/lake.jpg) center 57%/cover;color:white}
+.lake-hero .wrap{position:relative;padding-block:clamp(180px,15vw,255px) 130px}
+.lake-hero h1{font:550 clamp(65px,6.8vw,108px)/1.04 Manrope,system-ui,sans-serif;letter-spacing:-.065em;color:white;max-width:none;margin:0}
+.lake-hero p{font-size:22px;line-height:1.52;max-width:525px;letter-spacing:-.36px;margin:27px 0 38px;color:#fafdfc}
+.lake-actions{display:flex;align-items:center;gap:29px;flex-wrap:wrap}
+.lake-actions a{display:inline-flex;align-items:center;gap:12px;color:white;text-decoration:none;font-weight:650}
+.lake-actions a:first-child{font-size:17px;border-radius:40px;padding:19px 29px;color:#083427;background:#effff3}
+.lake-actions a:first-child:hover{background:#bcf6d0}
+.lake-actions span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid;color:white}
+.lake-pin{position:absolute;top:58%;left:74%;padding:14px 20px;border-radius:34px;border:1px solid #fff5;backdrop-filter:blur(15px);background:#0e2821cb;font-size:14px;font-weight:650}
+.lake-pin span{color:#42da88}
+.lake-pin:before,.lake-pin:after{content:"";position:absolute;left:50%;top:100%;height:94px;width:1px;background:white}
+.lake-pin:after{margin:92px 0 0 -6px;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 8px #ffffff52,0 0 0 17px #ffffff26}
+.lake-home .app-strip{background:#fff;color:#142d25}
+@media(max-width:960px){
+ .lake-pin,.lake-home .nav-star{display:none}
+ .lake-home .nav nav a{font-size:14px}
+ .lake-home .nav nav .nav-download{grid-column:2/4;justify-self:end}
+ .lake-home .header .nav{min-height:85px}
+ .lake-hero .wrap{padding-block:170px 90px}
+}
+@media(max-width:720px){
+ .lake-home .nav nav a{font-size:12px}
+ .lake-hero{background-position:65% center;background-image:linear-gradient(#001d1b99,#041c18a1),url(/media/lake.jpg)}
+ .lake-hero h1{font-size:clamp(36px,10.6vw,66px)}
+ .lake-hero p{font-size:18px;margin:21px 0 29px}
+ .lake-actions{gap:19px}
+ .lake-actions a:first-child{font-size:15px;padding:16px 22px}
+ .lake-home .brand{font-size:20px}
+}
+.lake-home .app-strip img{filter:brightness(.26)}
+.lake-home .app-strip span{color:#4d6259;font:600 14px Manrope;letter-spacing:0;text-transform:lowercase}
+.lake-home .app-strip span::first-letter{text-transform:uppercase}
+@media(max-width:960px){.lake-home .header nav .nav-star{display:none}}
+@media(max-width:720px){.lake-home .header .nav nav .nav-download{grid-column:2/-1;grid-row:1;justify-self:end}.lake-home .header nav .nav-sections{grid-row:2}}

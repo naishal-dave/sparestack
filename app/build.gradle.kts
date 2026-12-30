@@ -59,9 +59,9 @@ android {
         applicationId = if (providers.gradleProperty("cameraTest").orNull == "true") "dev.sparestack.cameratest" else "dev.sparestack"
         minSdk = 26
         targetSdk = 36
-        // Reserve ten Android version codes per release (1.3 = 13000, 0.9.9 = 9090).
-        versionCode = 13000
-        versionName = "1.3"
+        // Reserve ten Android version codes per release (1.5 = 15000, 0.9.9 = 9090).
+        versionCode = 15000
+        versionName = "1.5"
         testInstrumentationRunner = "dev.sparestack.CameraHardwareTest"
     }
 

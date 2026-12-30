@@ -150,7 +150,14 @@ class MainActivity : MobileActivity() {
     private fun buildHero(): LinearLayout {
         heroBg = design.shape(p.surfaceHigh, Shape.LG)
         hero = design.column().apply {
-            background = heroBg
+            val lake = resources.getDrawable(R.drawable.server_lake, theme)
+            background = android.graphics.drawable.LayerDrawable(arrayOf(lake, heroBg))
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, design.dp(28).toFloat())
+                }
+            }
+            clipToOutline = true
             setPadding(design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD))
             layoutParams = design.lp()
         }
@@ -160,7 +167,7 @@ class MainActivity : MobileActivity() {
         top.addView(status.view, design.lp(-2, -2))
         val name = runCatching { android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.DEVICE_NAME) }.getOrNull()
             ?.takeIf { it.isNotBlank() } ?: "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
-        phone = design.text(name, TypeStyle.BodySmall, p.onSurfaceVariant).apply {
+        phone = design.text(name, TypeStyle.TitleLarge, p.onSurfaceVariant).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; tooltipText = name
             gravity = android.view.Gravity.END
         }
@@ -202,6 +209,9 @@ class MainActivity : MobileActivity() {
         }, design.lp(0, -2, 1f))
         actions.addView(design.button(getString(R.string.home_share), ButtonKind.Text, compact = true) { share() }, design.lp(0, -2, 1f))
         actions.addView(design.button(getString(R.string.common_password), ButtonKind.Text, compact = true) { showCredentials() }, design.lp(0, -2, 1f))
+        for (index in 0 until actions.childCount) {
+            (actions.getChildAt(index) as? UiButton)?.paint(Color.TRANSPARENT, Color.WHITE)
+        }
         connect.addView(actions)
         noAddress = design.text(getString(R.string.home_connect_wifi), TypeStyle.BodyMedium, p.onSurfaceVariant)
         heroTexts += url
@@ -512,14 +522,15 @@ class MainActivity : MobileActivity() {
         }
     }
 
-    /** Colours the hero by server state: primary container when on, a neutral surface when off. */
+    /** Keep the address readable over the lake in both server states. */
     private fun paintHero(on: Boolean) {
         if (heroOnline == on) return
         val first = heroOnline == null
         heroOnline = on
-        val bg = if (on) p.primaryContainer else p.surfaceHigh
-        val ink = if (on) p.onPrimaryContainer else p.onSurface
-        val soft = if (on) p.alpha(p.onPrimaryContainer, 0.8f) else p.onSurfaceVariant
+        fun tint(running: Boolean) = if (running) 0xA0052F28.toInt() else 0xBB1A2725.toInt()
+        val bg = tint(on)
+        val ink = Color.WHITE
+        val soft = p.alpha(Color.WHITE, 0.94f)
         fun apply(b: Int, i: Int, s: Int) {
             heroBg.setColor(b)
             heroTexts.forEach { it.setTextColor(i) }
@@ -528,7 +539,7 @@ class MainActivity : MobileActivity() {
         }
         if (first) apply(bg, ink, soft)
         else {
-            val oldBg = if (!on) p.primaryContainer else p.surfaceHigh
+            val oldBg = tint(!on)
             design.animateColor(oldBg, bg) { heroBg.setColor(it) }
             apply(bg, ink, soft)
         }
