@@ -36,6 +36,8 @@ deck and a wireless webcam through SpareStack Desktop.
 
 ## What’s new
 
+**1.5** refreshes the Android server controls, light dashboard, and website with the original SpareStack logo and Manrope typography. [Release notes](docs/releases/v1.5.md).
+
 **1.3** adds custom containers, Navidrome, HolyArrs, Node-RED and YTPTube. It improves service recovery and limits slow connections to the dashboard. [Release notes](docs/releases/v1.3.md).
 
 **1.2.2** credits Naishal Dave as the SpareStack maintainer in the Android app, website, and documentation. See the [release notes](docs/releases/v1.2.2.md).
