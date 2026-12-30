@@ -1,12 +1,12 @@
 # SpareStack: an old Android phone as a home server
 
-Version: 1.2.0
-Last updated: 2026-12-10
+Version: 1.3
+Last updated: 2026-12-30
 Maintainer: Naishal Dave
 Website: https://sparestack.naishaldave.com/
 Source: https://github.com/OWNER/sparestack
 License: https://github.com/OWNER/sparestack/blob/main/LICENSE (GPL-3.0)
-Downloads: https://github.com/OWNER/sparestack/releases/tag/v1.2.0
+Downloads: https://github.com/OWNER/sparestack/releases/tag/v1.3
 
 SpareStack is an Android home server app that runs without root or Termux. Install one APK, start the server, and open the web dashboard from a browser. The phone runs the services; the browser manages them.
 
@@ -16,7 +16,7 @@ Android 8+ (API 26). APKs: arm64-v8a, armeabi-v7a, x86_64 and universal. A 64-bi
 ## Phone app languages
 The app, dashboard, and website use English.
 
-## What changed in 1.2.0
+## What changed in 1.3
 Android 9 is supported. Direct Share accepts up to 32 files at once and uses temporary browser disk storage for large transfers over trusted HTTPS in Safari. filex adds file requests, share links and WebDAV on port 5212. Minecraft (Paper) hosts Java Edition 1.21.4 on TCP 25565. The Windows 10 companion starts without the Windows 11 virtual-camera API.
 
 ## What changed in 0.9.6.1 to 0.9.8.1
@@ -99,7 +99,7 @@ Network tools: discovery, ping, traceroute, DNS, nmap, HTTP checks, whois, iperf
 Remote access: Tailscale private access or Cloudflare Tunnel public HTTPS. Both work behind CGNAT without router port forwarding.
 
 ## Setup
-1. Install the APK: Download the 1.2.0 APK for your phone. Allow installation from your browser or file manager, then open SpareStack.
+1. Install the APK: Download the 1.3 APK for your phone. Allow installation from your browser or file manager, then open SpareStack.
 2. Start the server: Tap Start server. Copy the dashboard address and find the password under Dashboard login.
 3. Open the dashboard: On the same trusted network, open http://<phone-ip>:8800 in a browser and sign in. Install only the modules you need.
 4. Let Android keep it running: Allow background battery use. Follow the in-app guidance for vendor battery savers and Android 12+ process limits. Keep the phone cool.
@@ -169,7 +169,7 @@ https://github.com/OWNER/sparestack/blob/main/docs/guides/mail.md
 https://github.com/OWNER/sparestack/blob/main/docs/guides/wifi-repeater.md
 https://github.com/OWNER/sparestack/blob/main/desktop/README.md
 https://github.com/OWNER/sparestack/blob/main/docs/desktop-protocol.md
-https://github.com/OWNER/sparestack/blob/main/docs/releases/v1.2.0.md
+https://github.com/OWNER/sparestack/blob/main/docs/releases/v1.3.md
 
 Screenshots: phone captures from an emulator and actual dashboard UI with mock API data. They are demonstrations, not hardware benchmarks.
 

@@ -8,13 +8,13 @@ SpareStack is maintained by [Naishal Dave](https://github.com/naishaldev).
 
 The APK and desktop downloads require a SpareStack release. Until then, use the [build instructions](#building).
 
-[![Release](https://img.shields.io/github/v/release/naishaldev/sparestack?include_prereleases&label=release&color=2ea043)](https://github.com/naishaldev/sparestack/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/naishaldev/sparestack/build.yml?branch=main)](https://github.com/naishaldev/sparestack/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/naishaldev/sparestack?include_prereleases&label=release&color=2ea043)](https://github.com/naishal-dave/sparestack/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/naishaldev/sparestack/build.yml?branch=main)](https://github.com/naishal-dave/sparestack/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[Website](https://sparestack.naishaldave.com/) · [Video guides](https://sparestack.naishaldave.com/guides/) · [Download 1.2.0](https://github.com/naishaldev/sparestack/releases/tag/v1.2.0) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/naishaldev/sparestack/issues/new/choose)**
+**[Website](https://sparestack.naishaldave.com/) · [Video guides](https://sparestack.naishaldave.com/guides/) · [Download 1.3](https://github.com/naishal-dave/sparestack/releases/tag/v1.3) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/naishal-dave/sparestack/issues/new/choose)**
 
 That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. It can do more than
 hold a charge badly. **SpareStack turns an old Android phone into a self-hosted home server**:
@@ -35,6 +35,8 @@ deck and a wireless webcam through SpareStack Desktop.
 *Dashboard screenshots show SpareStack with mock data.*
 
 ## What’s new
+
+**1.3** adds custom containers, Navidrome, HolyArrs, Node-RED and YTPTube. It improves service recovery and limits slow connections to the dashboard. [Release notes](docs/releases/v1.3.md).
 
 **1.2.2** credits Naishal Dave as the SpareStack maintainer in the Android app, website, and documentation. See the [release notes](docs/releases/v1.2.2.md).
 
@@ -75,47 +77,47 @@ temperature readings on phones with a battery charge gauge named `soc`, and disc
 drives on Android 11 and later. See the [release notes](docs/releases/v0.9.7-beta.md).
 
 **0.9.6.9 beta** fixes web hosting on Android devices that cannot resolve `localhost`
-when Caddy starts ([#44](https://github.com/naishaldev/sparestack/issues/44)).
+when Caddy starts ([#44](https://github.com/naishal-dave/sparestack/issues/44)).
 **0.9.6.8 beta** adds four community modules: Vaultwarden (password manager), Syncthing (folder
 sync), aria2 (a light torrent client) and a Cloudflare solver for Prowlarr, with their address
 filter and RPC binding hardened.
 **0.9.6.6 beta** stops servers restarting in a loop on some Android 11 and 12 phones
-([#31](https://github.com/naishaldev/sparestack/issues/31)), lets 32-bit phones install apps
-again ([#28](https://github.com/naishaldev/sparestack/issues/28)) and shows USB drives in Files
-([#24](https://github.com/naishaldev/sparestack/issues/24)).
+([#31](https://github.com/naishal-dave/sparestack/issues/31)), lets 32-bit phones install apps
+again ([#28](https://github.com/naishal-dave/sparestack/issues/28)) and shows USB drives in Files
+([#24](https://github.com/naishal-dave/sparestack/issues/24)).
 **0.9.6.5 beta** fixes local AI crashing on Android 17
-([#27](https://github.com/naishaldev/sparestack/issues/27)) and asks you to type "delete" before an
+([#27](https://github.com/naishal-dave/sparestack/issues/27)) and asks you to type "delete" before an
 app's library is deleted. SpareStack Desktop no longer freezes after Unpair, and its Windows 11 virtual camera
 now shows up in Windows apps.
 **0.9.6.4 beta** shows whether an installed app really has an update (Update highlighted, Up to date,
 or Checking...), adds a "Check for updates" button and an "Update all" button that updates only the
 outdated apps, one by one, in both the dashboard and the Android app
-([#22](https://github.com/naishaldev/sparestack/pull/22)). It also finishes the Tailscale fix for phones that
-block the network interface list ([#17](https://github.com/naishaldev/sparestack/issues/17),
-[#20](https://github.com/naishaldev/sparestack/issues/20)): 0.9.6.2 still crashed on some of them. **0.9.6.2 beta** added the first fallback. **0.9.6.1 beta** calms the dashboard
+([#22](https://github.com/naishal-dave/sparestack/pull/22)). It also finishes the Tailscale fix for phones that
+block the network interface list ([#17](https://github.com/naishal-dave/sparestack/issues/17),
+[#20](https://github.com/naishal-dave/sparestack/issues/20)): 0.9.6.2 still crashed on some of them. **0.9.6.2 beta** added the first fallback. **0.9.6.1 beta** calms the dashboard
 sidebar scrollbar and uses wide screens better. See the **[changelog](CHANGELOG.md)** for every
 release.
 
 ## Download
 
-SpareStack is **1.2.0**. Android 8.0+ is required. Use ARM64 for most modern phones;
+SpareStack is **1.3**. Android 8.0+ is required. Use ARM64 for most modern phones;
 Immich, Home Assistant and local llama.cpp need 64-bit; local llama.cpp also needs Android 10+. Per-ABI APKs are about 50 to 60 MB and the universal
 APK is larger. Apps and AI models download separately.
 
 | Phone | APK |
 |---|---|
-| Most phones, 64-bit ARM | [sparestack-1.2.0-arm64-v8a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-arm64-v8a.apk) |
-| Older 32-bit ARM phones | [sparestack-1.2.0-armeabi-v7a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-armeabi-v7a.apk) |
-| x86_64 emulators / compatible Chromebooks | [sparestack-1.2.0-x86_64.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-x86_64.apk) |
-| Not sure; larger download | [sparestack-1.2.0-universal.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-universal.apk) |
+| Most phones, 64-bit ARM | [sparestack-1.3-arm64-v8a.apk](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-1.3-arm64-v8a.apk) |
+| Older 32-bit ARM phones | [sparestack-1.3-armeabi-v7a.apk](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-1.3-armeabi-v7a.apk) |
+| x86_64 emulators / compatible Chromebooks | [sparestack-1.3-x86_64.apk](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-1.3-x86_64.apk) |
+| Not sure; larger download | [sparestack-1.3-universal.apk](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-1.3-universal.apk) |
 
 Open the APK on the phone and allow installation from your browser or file manager, or run:
 
 ```sh
-adb install sparestack-1.2.0-arm64-v8a.apk
+adb install sparestack-1.3-arm64-v8a.apk
 ```
 
-Check APK downloads against [SHA256SUMS](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/SHA256SUMS).
+Check APK downloads against [SHA256SUMS](https://github.com/naishal-dave/sparestack/releases/download/v1.3/SHA256SUMS).
 Signed releases install over earlier signed releases and keep your apps and data.
 **Updating SpareStack:** dashboard → Settings → App updates. Android may ask for confirmation
 on the phone. **Updating installed server apps:** use their Update button in Apps or Modules.
@@ -128,12 +130,12 @@ it opens a local control page at `http://127.0.0.1:8891`.
 
 | Computer | 0.9.6 or newer download |
 |---|---|
-| Linux x86_64 | [sparestack-desktop-v1.2.0-linux-x86_64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-x86_64.tar.gz) |
-| Linux ARM64 | [sparestack-desktop-v1.2.0-linux-aarch64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-aarch64.tar.gz) |
-| Windows x86_64 | [sparestack-desktop-v1.2.0-windows-x86_64.zip](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-windows-x86_64.zip) |
-| macOS Intel + Apple Silicon | [sparestack-desktop-v1.2.0-macos-universal.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-macos-universal.tar.gz) |
+| Linux x86_64 | [sparestack-desktop-v1.3-linux-x86_64.tar.gz](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-linux-x86_64.tar.gz) |
+| Linux ARM64 | [sparestack-desktop-v1.3-linux-aarch64.tar.gz](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-linux-aarch64.tar.gz) |
+| Windows x86_64 | [sparestack-desktop-v1.3-windows-x86_64.zip](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-windows-x86_64.zip) |
+| macOS Intel + Apple Silicon | [sparestack-desktop-v1.3-macos-universal.tar.gz](https://github.com/naishal-dave/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-macos-universal.tar.gz) |
 
-[All releases](https://github.com/naishaldev/sparestack/releases) ·
+[All releases](https://github.com/naishal-dave/sparestack/releases) ·
 [Desktop setup and permissions](desktop/README.md) ·
 [Desktop protocol](docs/desktop-protocol.md)
 
@@ -239,6 +241,12 @@ each module card, and the phone app on each app.
 | Battery guard | under 1 MB | low | Checks the battery once a minute and sends one request when the plug has to switch. |
 | Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
 | Network tools | about 5 MB | low | Scans and speed tests run only when you start them. |
+| Navidrome | 45–60 MB | low | Direct streaming uses little CPU. Scanning and transcoding use more. |
+| HolyArrs | 90–200 MB | low | Single Go app with SQLite; busier during searches, library scans or archive extraction. |
+| Node-RED | 110–150 MB | low | About 115 MB idle; rises with busy flows and extra palette nodes. Nodes that need native builds cannot be installed from the palette. |
+| YTPTube | 135–400 MB | medium | Mostly idle between downloads; downloading, merging and converting with ffmpeg keep a core busy while a video is processed. |
+| opencode | 340–600 MB | medium | Mostly idle between requests; while the agent builds or indexes a project or runs commands, CPU and memory use rise. |
+| BrightBean Studio | 220–450 MB | medium | PostgreSQL, Gunicorn and the background worker stay resident; processing uploaded media and scheduled posts uses more CPU briefly. |
 | Jellyfin | 200–450 MB | high | Light when your devices play files as they are. Converting video decodes it in software and can use every core. |
 | Audiobookshelf | 115–125 MB | low | Direct playback uses little CPU. Scans and audio conversion can use more. |
 | qBittorrent | 40–150 MB | medium | Grows with the number of active torrents. Checking a finished download is busy for a moment. |
@@ -737,7 +745,7 @@ To enable dashboard downloads and update checks in a local build, pass `-Pspares
 On Windows, `tools/dev.ps1` selects already-installed project-local tools. Native build scripts accept ABI
 arguments, for example `native/build-ffmpeg.sh arm64-v8a`. To sign with your own key, copy
 `keystore.properties.example` to `keystore.properties`; otherwise local builds use the debug
-key and cannot update an official signed release. CI tags such as `v1.2.0` publish signed
+key and cannot update an official signed release. CI tags such as `v1.3` publish signed
 APKs and runtime archives; the Desktop workflow publishes the companion archives.
 
 **Releasing:** download links must never point at files that don't exist yet, so the docs move
@@ -775,11 +783,11 @@ The most useful contribution is trying it on a phone and reporting what happened
 model, Android version and the Diagnostics report (dashboard → Settings → Diagnostics; passwords, keys, tokens, public IP addresses, emails and device IDs are removed, but read it before you share it). [`tools/bench.py`](tools/bench.py) measures your device;
 emulator throughput is not evidence of real Wi-Fi performance.
 
-- 💬 [Ask a question](https://github.com/naishaldev/sparestack/discussions/categories/q-a) or chat in [GitHub Discussions](https://github.com/naishaldev/sparestack/discussions).
-- 🐛 [Report a bug](https://github.com/naishaldev/sparestack/issues/new?template=bug_report.yml).
-- 📱 [Share your phone](https://github.com/naishaldev/sparestack/discussions/categories/phones-benchmarks).
-- 📦 [Request a module](https://github.com/naishaldev/sparestack/discussions/categories/module-requests), or upvote an existing request.
-- 💡 [Suggest a feature](https://github.com/naishaldev/sparestack/issues/new?template=feature_request.yml).
+- 💬 [Ask a question](https://github.com/naishal-dave/sparestack/discussions/categories/q-a) or chat in [GitHub Discussions](https://github.com/naishal-dave/sparestack/discussions).
+- 🐛 [Report a bug](https://github.com/naishal-dave/sparestack/issues/new?template=bug_report.yml).
+- 📱 [Share your phone](https://github.com/naishal-dave/sparestack/discussions/categories/phones-benchmarks).
+- 📦 [Request a module](https://github.com/naishal-dave/sparestack/discussions/categories/module-requests), or upvote an existing request.
+- 💡 [Suggest a feature](https://github.com/naishal-dave/sparestack/issues/new?template=feature_request.yml).
 - 🛠️ Add apps to [`apps.json`](app/src/main/assets/apps.json), fix a bug or improve the docs.
   Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
