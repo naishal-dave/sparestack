@@ -101,13 +101,11 @@ export function releaseDownloads(releases) {
 }
 
 function putReleaseDownloads(root, total) {
-  for (const [page, locale] of [['index.html', 'en-US'], ['pt-br/index.html', 'pt-BR'], ['ru/index.html', 'ru-RU']]) {
-    const file = path.join(root, 'site', page);
-    const text = fs.readFileSync(file, 'utf8');
-    const slot = 'data-release-downloads hidden><strong></strong>';
-    if (!text.includes(slot)) throw new Error(`missing download total in ${page}`);
-    fs.writeFileSync(file, text.replace(slot, `data-release-downloads><strong>${total.toLocaleString(locale)}</strong>`));
-  }
+  const file = path.join(root, 'site', 'index.html');
+  const text = fs.readFileSync(file, 'utf8');
+  const slot = 'data-release-downloads hidden><strong></strong>';
+  if (!text.includes(slot)) throw new Error('missing download total in the homepage');
+  fs.writeFileSync(file, text.replace(slot, 'data-release-downloads><strong>' + total.toLocaleString('en-US') + '</strong>'));
 }
 
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -172,8 +170,7 @@ export function release(root, to, {date, app = false, any = false} = {}) {
   const write = (file, next) => {
     if (next === fs.readFileSync(file, 'utf8')) return;
     fs.writeFileSync(file, next);
-    // Repository paths with forward slashes, the same on Windows as in CI.
-    changed.push(path.relative(root, file).split(path.sep).join('/'));
+    changed.push(path.relative(root, file));
   };
   if (!app && from.number !== v.number) {
     for (const file of targets(root)) write(file, rewrite(file, fs.readFileSync(file, 'utf8'), from.number, v.number, date));

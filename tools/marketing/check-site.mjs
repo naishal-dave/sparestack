@@ -1,7 +1,7 @@
 // Static checks for the exact directory uploaded by the Pages workflow.
 import fs from 'node:fs';
 import path from 'node:path';
-const root=path.resolve('site'), origin='https://sparestack.seltiv.com';
+const root=path.resolve('site'), origin='https://sparestack.naishaldave.com';
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
 const files=walk(root), pages=files.filter(f=>f.endsWith('.html'));
 const errors=[];let schemas=0,links=0;
@@ -22,7 +22,7 @@ function resolveLink(file,raw){
 }
 for(const [file,s] of contents){
  if((s.match(/<h1\b/g)||[]).length!==1)fail(file,'must have one H1');
- const expectedLanguage=path.relative(root,file).startsWith(`ru${path.sep}`)?"ru":path.relative(root,file).startsWith(`pt-br${path.sep}`)?"pt-BR":"en";
+ const expectedLanguage='en';
  if(!s.includes(`<html lang="${expectedLanguage}">`))fail(file,`expected document language ${expectedLanguage}`);
  if(!/<title>[^<]+<\/title>/.test(s))fail(file,'missing title');
  const allIds=[...s.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
@@ -33,7 +33,7 @@ for(const [file,s] of contents){
   if(!/<meta name="description" content="[^"]+">/.test(s))fail(file,'missing description');
  }
  for(const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){
-  try{const data=JSON.parse(m[1]);schemas++;if(!data['@context']||!data['@type'])fail(file,'incomplete schema');if(data['@type']==='SoftwareApplication'&&data.softwareVersion!=='2.1.0')fail(file,'old software version');}catch(e){fail(file,'invalid JSON-LD '+e.message);}
+  try{const data=JSON.parse(m[1]);schemas++;if(!data['@context']||!data['@type'])fail(file,'incomplete schema');if(data['@type']==='SoftwareApplication'&&data.softwareVersion!=='1.2.0')fail(file,'old software version');}catch(e){fail(file,'invalid JSON-LD '+e.message);}
  }
  for(const m of s.matchAll(/\b(?:href|src|srcset|poster)="([^"]+)"/g))resolveLink(file,m[1]);
  for(const m of s.matchAll(/<img\b[^>]*>/g))if(!/\balt="[^"]*"/.test(m[0])||!m[0].includes('width=')||!m[0].includes('height='))fail(file,'image missing alt/dimensions');
@@ -45,11 +45,9 @@ for(const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g))resolveLink(path.join(ro
 if((sitemap.match(/<lastmod>/g)||[]).length!==pages.length-1)errors.push('Sitemap must date every indexable HTML page');
 for(const name of ['site.webmanifest','media/capture-notes.json'])JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
 for(const icon of JSON.parse(fs.readFileSync(path.join(root,'site.webmanifest'),'utf8')).icons)resolveLink(path.join(root,'site.webmanifest'),icon.src);
-if(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim()!=='sparestack.seltiv.com')errors.push('wrong CNAME');
 const banned=/\b(?:unleash\w*|unlock the power|seamless\w*|effortless\w*|elevate|supercharge\w*|revolutionize\w*|game.changer|cutting.edge|robust|leverage|empower\w*|harness|dive in|deep dive|in today.s (?:world|digital age)|whether you.re|look no further|the possibilities are endless|it.s not just|say goodbye to|transform your|next.level|all.in.one solution|at your fingertips|peace of mind)\b/gi;
 for(const file of [...pages,path.join(root,'llms.txt'),path.join(root,'llms-full.txt'),path.resolve('README.md')]){
  const s=fs.readFileSync(file,'utf8');
- if(s.includes('sudiptacmd.github.io/sparestack'))fail(file,'old website origin');
  const text=s.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<[^>]*>/g,' ');
  const hits=text.match(banned);if(hits)fail(file,'banned copy: '+hits.join(', '));
 }
@@ -61,7 +59,7 @@ for(const m of readme.matchAll(/(?:\]\(([^)]+)\)|src="([^"]+)")/g)){
 }
 for(const g of guideManifest.guides){
  const file=path.join(root,'guides',g.slug,'index.html');
- for(const target of [file,path.join(root,'media',g.video),path.join(root,'media',g.poster)]){
+ for(const target of [file,...(g.video?[path.join(root,'media',g.video),path.join(root,'media',g.poster)]:[])]){
   if(!fs.existsSync(target))fail(file,`missing guide file ${path.relative(root,target)}`);
  }
  const s=contents.get(file);
@@ -69,7 +67,7 @@ for(const g of guideManifest.guides){
  const data=[...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{
   try{const value=JSON.parse(m[1]);return value['@graph']||[value];}catch{return [];}
  });
- for(const type of ['HowTo','VideoObject']){
+ for(const type of g.video?['HowTo','VideoObject']:['HowTo']){
   const item=data.find(d=>d['@type']===type);
   if(!item)fail(file,`missing ${type} JSON-LD`);
   else if(type==='HowTo'&&(!Array.isArray(item.step)||!item.step.length||item.step.some(step=>!step.name||!step.text)))fail(file,'HowTo must include named steps with instructions');

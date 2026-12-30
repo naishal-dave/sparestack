@@ -787,6 +787,6 @@ emulator throughput is not evidence of real Wi-Fi performance.
 
 SpareStack and SpareStack Desktop are free software
 under the [GNU General Public License v3.0](LICENSE). Bundled components keep their own
-licenses. See [project provenance](PROVENANCE.md) and [third-party credits](THIRD_PARTY.md). The earlier media walkthrough uses Blender
+licenses. See [third-party credits](THIRD_PARTY.md). The earlier media walkthrough uses Blender
 Foundation open movies (*Sintel*, *Big Buck Bunny*, *Elephants Dream*, *Tears of Steel*),
 © Blender Foundation, [CC BY](https://creativecommons.org/licenses/by/3.0/).
