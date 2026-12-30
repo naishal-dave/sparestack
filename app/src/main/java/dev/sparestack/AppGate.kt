@@ -109,44 +109,12 @@ object GateCore {
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
-    /** The login page's words, chosen from the browser's Accept-Language header. */
+    /** The login page's words, always shown in English. */
     class Copy(val lang: String, val lead: String, val password: String, val logIn: String, val wrong: String, val locked: String)
     val COPY = listOf(
         Copy("en", "Log in with the SpareStack dashboard password, shown in the SpareStack app on the phone.", "Password", "Log in",
             "Incorrect password", "Too many password attempts. Try again in %1 seconds."),
-        Copy("pt-BR", "Entre com a senha do painel do SpareStack, exibida no app SpareStack do celular.", "Senha", "Entrar",
-            "Senha incorreta", "Muitas tentativas de senha. Tente de novo em %1 segundos."),
-        Copy("ar", "سجّل الدخول بكلمة مرور لوحة تحكم SpareStack الظاهرة في تطبيق SpareStack على الهاتف.", "كلمة المرور", "تسجيل الدخول",
-            "كلمة المرور غير صحيحة", "محاولات كثيرة لكلمة المرور. حاول مجددًا بعد %1 ثانية."),
-        Copy("ru", "Войдите с паролем панели SpareStack — он показан в приложении SpareStack на телефоне.", "Пароль", "Войти",
-            "Неверный пароль", "Слишком много попыток ввода пароля. Повторите через %1 с."),
-        Copy("de", "Melde dich mit dem SpareStack-Dashboard-Passwort an, das in der SpareStack-App auf dem Handy angezeigt wird.", "Passwort", "Anmelden",
-            "Falsches Passwort", "Zu viele Passwortversuche. Versuche es in %1 Sekunden erneut."),
-        Copy("es", "Inicia sesión con la contraseña del panel de SpareStack, que aparece en la app SpareStack del teléfono.", "Contraseña", "Iniciar sesión",
-            "Contraseña incorrecta", "Demasiados intentos de contraseña. Vuelve a intentarlo en %1 segundos."),
-        Copy("zh-TW", "請使用 SpareStack 控制台密碼登入，密碼顯示在手機上的 SpareStack 應用程式中。", "密碼", "登入",
-            "密碼錯誤", "密碼嘗試次數過多。請在 %1 秒後再試。"),
-        Copy("zh-CN", "请使用 SpareStack 控制台密码登录，密码显示在手机上的 SpareStack 应用中。", "密码", "登录",
-            "密码错误", "密码尝试次数过多。请在 %1 秒后再试。"),
     )
-
-    /** The first of the browser's languages the page is translated into; English otherwise. */
-    fun copy(acceptLanguage: String?): Copy {
-        for (tag in acceptLanguage.orEmpty().split(',').map { it.substringBefore(';').trim().lowercase() }) {
-            val parts = tag.split('-', '_')
-            val lang = when (parts[0]) {
-                "pt" -> "pt-BR"
-                "zh" -> if (isTraditionalChinese(parts)) "zh-TW" else "zh-CN"
-                else -> parts[0]
-            }
-            return COPY.firstOrNull { it.lang == lang } ?: continue
-        }
-        return COPY[0]
-    }
-
-    /** The script decides when the tag names one; otherwise Taiwan, Hong Kong and Macau write Traditional. */
-    private fun isTraditionalChinese(parts: List<String>) =
-        "hant" in parts || ("hans" !in parts && parts.any { it == "tw" || it == "hk" || it == "mo" })
 
     /** The login error in [c]'s language: the dashboard's English messages are known; anything else stays as it is. */
     fun error(c: Copy, message: String): String = when {
@@ -240,7 +208,7 @@ class AppGate(
         if ((action == GateCore.Action.LOGIN_PAGE || action == GateCore.Action.LOGIN_POST) && !allowed(r))
             return Response.error(403, "This address is blocked by the dashboard firewall")
         return when (action) {
-            GateCore.Action.LOGIN_PAGE -> html(200, GateCore.loginPage(name, GateCore.safeNext(r.query["next"]), null, GateCore.copy(r.headers["accept-language"])))
+            GateCore.Action.LOGIN_PAGE -> html(200, GateCore.loginPage(name, GateCore.safeNext(r.query["next"]), null))
             GateCore.Action.LOGIN_POST -> {
                 // A form on another site, or on another port of this phone, can't log anyone in here.
                 if (!AuthSecurity.browserAllowed("GET", r.headers)) Response.error(403, "Log in from this page")
@@ -249,7 +217,7 @@ class AppGate(
                     val next = GateCore.safeNext(form["next"])
                     login(r, form["password"].orEmpty()).fold(
                         { cookie -> Response(303, ByteArray(0), "text/plain", mapOf("Location" to next, "Set-Cookie" to cookie)) },
-                        { e -> html(401, GateCore.loginPage(name, next, e.message ?: "Incorrect password", GateCore.copy(r.headers["accept-language"]))) },
+                        { e -> html(401, GateCore.loginPage(name, next, e.message ?: "Incorrect password")) },
                     )
                 }
             }

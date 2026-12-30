@@ -9,6 +9,10 @@ on:
       tag:
         description: Existing tag to (re)build the release for
         required: true
+      correction:
+        type: boolean
+        description: Use the selected workflow revision for an Android correction
+        required: false
 
 permissions:
   contents: write
@@ -22,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ inputs.correction && github.sha || env.TAG }}
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -98,13 +102,22 @@ jobs:
 
       - name: Publish release
         env:
+          CORRECTION: ${{ inputs.correction && github.sha || '' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="docs/releases/$TAG.md"
           [ -f "$notes" ] || notes=/dev/null
+          if [ -n "$CORRECTION" ]; then
+            git rev-parse HEAD | grep -Fx "$CORRECTION"
+            cp "$notes" "$RUNNER_TEMP/notes.md"
+            notes="$RUNNER_TEMP/notes.md"
+            echo >> "$notes"
+            echo "Android source: https://github.com/$GITHUB_REPOSITORY/commit/$CORRECTION" >> "$notes"
+          fi
           pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
+            if [ -n "$CORRECTION" ]; then gh release edit "$TAG" --notes-file "$notes"; fi
           else
             gh release create "$TAG" dist/* --title "SpareStack ${TAG#v}" --notes-file "$notes" $pre
           fi
