@@ -2,6 +2,8 @@
 
 SpareStack 1.3 adapts the Android server by Sudipta Goswami and contributors, version 2.1.1 (commit 5b86a4457c891c0bbd79b52dc6bb7d5cab4c75f9), under GPL-3.0.
 
+The 21 guide and tour recordings in `site/media` come from the same upstream version. SpareStack replaces the dashboard logo and wordmark. The phone recordings are unmodified.
+
 The SpareStack APK contains binaries built from these projects by the scripts in `native/`.
 Their source code is available from the upstream projects below; SpareStack's modifications
 are the patch files in `native/patches/`.
