@@ -290,7 +290,7 @@ table{min-width:560px}
 .star-count{font-variant-numeric:tabular-nums;border-left:1px solid var(--line);padding-left:8px;margin-left:2px;color:var(--muted)}
 .star-button .star-count{margin-left:10px}
 .star-ask{margin-top:18px}
-@media(max-width:720px){.nav nav{gap:14px}.nav nav .nav-star{padding:4px 9px;gap:5px}.nav nav .nav-star .star-label{display:none}.nav nav .nav-star .star-count{border:0;padding:0;margin:0;color:inherit}.nav nav .nav-download{padding-left:14px}}
+@media(max-width:720px){.nav nav{gap:14px}.nav nav .nav-star{padding:4px 9px;gap:5px}.nav nav .nav-star .star-count{border:0;padding:0;margin:0;color:inherit}.nav nav .nav-download{padding-left:14px}}
 .packages-video{margin:0}
 .packages-video video{width:100%;border:1px solid var(--line);border-radius:12px;background:#0b110e}
 .packages-video figcaption{font-size:12px;color:var(--muted);margin-top:12px}
@@ -344,8 +344,19 @@ table{min-width:560px}
 @media(max-width:1050px){.nav nav{gap:18px}.nav nav .nav-download{padding-left:18px}.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px) and (min-width:721px){.nav nav{gap:12px}.nav nav .nav-download{padding-left:12px}}
 @media(max-width:720px){
-.nav nav{gap:8px;flex-wrap:wrap;justify-content:space-between}
-.nav nav a[href="/#features"],.nav nav a[href="#features"],.nav nav a[href="/desktop/"]{display:none}
+html{scroll-padding-top:112px}
+.nav{display:grid;grid-template-columns:1fr auto auto;gap:5px 12px;padding-block:10px}
+.nav nav{display:contents}
+.nav nav a{min-height:36px;display:inline-flex;align-items:center}
+.nav nav .nav-star{grid-column:2;grid-row:1;white-space:nowrap}
+.nav nav .nav-download{grid-column:3;grid-row:1}
+.nav nav .nav-sections{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:4px}
+@media(max-width:385px){
+.nav{column-gap:6px;width:calc(100% - 24px)}
+.nav .brand .wordmark{width:105px;height:auto}
+.nav nav .nav-star{padding:3px 5px;gap:3px}
+.nav nav .nav-download{padding-left:5px}
+}
 .nav nav .nav-download{padding-left:10px;white-space:nowrap}
 .guide-grid{grid-template-columns:1fr}
 .guide-card>div{padding:22px}
@@ -366,3 +377,5 @@ table{min-width:560px}
 .footer .wordmark{width:136px;height:auto;padding:4px 7px;background:#f8fcf8;border-radius:8px}
 @media(max-width:520px){.brand .wordmark{width:108px}}
 .macro-show{grid-template-columns:minmax(0,1fr)}
+
+@media(min-width:721px){.nav-sections{display:contents}}

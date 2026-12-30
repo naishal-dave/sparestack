@@ -64,7 +64,7 @@ document.addEventListener('visibilitychange', () => {
 (async () => {
   const slots = document.querySelectorAll('[data-stars]');
   if (!slots.length) return;
-  const key = 'hd-stars';
+  const key = 'sparestack-stars';
   let n;
   try {
     const c = JSON.parse(sessionStorage.getItem(key) || 'null');
