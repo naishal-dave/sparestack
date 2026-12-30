@@ -106,8 +106,8 @@ class Paths(ctx: Context) {
             	typeset c
             	c=${'$'}(fc -ln -1 2>/dev/null) || return 0
             	c=${'$'}{c#${'$'}'\t'}
-                [[ -n ${'$'}c && ${'$'}c != "${'$'}_sparestack_last" ]] || return 0
-                _sparestack_last=${'$'}c
+            	[[ -n ${'$'}c && ${'$'}c != "${'$'}_sparestack_last" ]] || return 0
+            	_sparestack_last=${'$'}c
             	print -r -- "${'$'}{EPOCHREALTIME%.*} ${'$'}c" >> "${'$'}HOME/.shell_history"
             }
             [[ -o interactive ]] && PS1='${'$'}{|_sparestack_history;}'"${'$'}PS1"

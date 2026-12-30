@@ -26,7 +26,7 @@ class LockActivity : Activity() {
     private var cancel: CancellationSignal? = null
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLocale.wrap(newBase))
+        super.attachBaseContext(AppLocale.wrap(newBase, Config(newBase).language))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

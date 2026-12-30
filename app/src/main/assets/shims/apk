@@ -1,0 +1,8 @@
+#!/bin/sh
+# SpareStack progress shim for apk. Installed at /usr/local/lib/sparestack/shim, first on PATH only
+# while an install or update job runs (SPARESTACK_JOB=1). It runs the real apk with its
+# --progress-fd writing "done/total [stage]" lines to stderr, which SpareStack turns into the
+# progress bar and drops from the log. Without SPARESTACK_JOB it is plain apk.
+PATH=${PATH#"${0%/*}":}
+[ -n "$SPARESTACK_JOB" ] || exec apk "$@"
+exec apk --progress-fd 3 "$@" 3>&2

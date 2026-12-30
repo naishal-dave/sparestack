@@ -13,8 +13,10 @@ Serves the dashboard (also on each menu's direct-link path, `/ai`, `/files`, …
 the page calls with fixtures from `fixtures.cjs` (mutable, in-memory; metrics vary). Unknown routes are logged and answered with 404 JSON.
 
 Notable endpoints: settings (`sshPort`, `appsDns` validation), `modules/<id>/update`, cluster pairing, Wake on LAN, IPCam, AI, files, terminal
-WebSocket, and `GET/PUT/DELETE /api/ui/prefs` (JSON object up to 256 KB; writes need the `X-SpareStack-Request: 1` header and return the saved
-object with `updated`).
+WebSocket, `GET/PUT/DELETE /api/ui/prefs` (JSON object up to 256 KB; writes need the `X-SpareStack-Request: 1` header and return the saved
+object with `updated`), and `GET/POST /api/tokens` plus `DELETE /api/tokens/<id>` (API tokens: managed only with a browser session on this
+phone; `hdt_` tokens work as `Authorization: Bearer`, read tokens only for GET and never the terminal). The mock also still takes
+`Authorization: Bearer <password>`, deprecated, as the phone does.
 
 Direct Share (`/share/`) uses `/api/direct-share/{enter,devices,connect,depart}` for the guest device list and `{create,join,signal,poll,leave}` for pairing. The mock groups devices by same-origin browser requests and mirrors room and presence expiry. Production also checks the client’s directly connected network. Browsers running the mock exchange files directly over WebRTC.
 
@@ -28,3 +30,7 @@ Mail and Wi-Fi repeater (`extras.cjs`): `/api/mail` follows the Stalwart module 
 `GET /api/diagnostics` (also under `/api/nodes/<id>/`) returns the synthetic plain-text report that Settings → Diagnostics copies or downloads: `text/plain` with a `Content-Disposition` attachment named `sparestack-diagnostics-<timestamp>.txt`, laid out like `DiagnosticsCore.format` (app, device, server, modules, job, then each service's last 60 log lines). It needs a login like every other `/api` route.
 
 `GET /api/modules/mosquitto/connection` returns synthetic broker credentials after installation. Module and overview polling show whether connection details are available and omit the credentials.
+
+Apps whose login is generated into a file (AdGuard Home, qBittorrent, Syncthing) show a masked `notice` plus `hasLoginNotice` in `/api/modules` and `/api/overview`; `GET /api/modules/<id>/notice` returns the real text (`no-store`) for the card's Connection button.
+
+Backups (`backups.cjs`): `GET/POST /api/backups` (settings validated like BackupsCore, volumes, last results, `nextRun`) and `POST /api/backups/run` (a job; a destination under a folder named `full` or `gone` simulates a full or unplugged drive, `/storage/ABCD-1234` one that needs All files access).

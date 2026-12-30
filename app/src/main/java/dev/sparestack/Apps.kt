@@ -20,12 +20,26 @@ class ServiceDef(
     val env: Map<String, String>,
     val binds: List<Pair<String, String>>,
     val sysvipc: Boolean,
+    val workdir: String? = null,
+    val replaceCmdWithArgs: Boolean = false,
 )
 
 /** Declarative first-run login protection/setup driver for an app, e.g. "audiobookshelf". */
 class AuthSetupSpec(
     val kind: String,
     val dataDir: String = "",
+)
+/**
+ * A login gate in front of the app (see [AppGate]): the app listens on
+ * [GateAuthCore.APP_HOST]:[internalPort] and SpareStack on the app's own port. Without a
+ * dashboard session only a credential of the kind [auth] (see [GateAuth]) passes, checked
+ * against [authFile], the app's configuration inside Alpine. [rewriteHost]: see [AppGate].
+ */
+class GateSpec(
+    val internalPort: Int,
+    val auth: String,
+    val authFile: String,
+    val rewriteHost: Boolean = false,
 )
 
 /** How an app's updates are detected: "apk", "oci", "stamp", "pypi", or "manual". */
@@ -77,18 +91,39 @@ class AppDef(
     val connection: ModuleConnection? = null,
     /** The first-run wizard makes the first visitor the admin: show a dismissible "finish setup" notice. */
     val setupNotice: Boolean = false,
+    /** Values read from files into `{name}` in [noticeText]: a generated login shown without being logged. */
+    val noticeFields: List<NoticeField> = emptyList(),
+    /** Modules this one starts after: it waits for their [port] (see [StartOrderCore]). */
+    val after: List<String> = emptyList(),
+    /** True for user-defined OCI containers persisted outside assets/apps.json. */
+    val custom: Boolean = false,
+    /** SpareStack's login in front of the app's web page; null when the app is reached directly. */
+    val gate: GateSpec? = null,
 ) {
     /** Supervisor names of this app's processes. */
     val serviceNames get() = if (services.isEmpty()) listOf(id) else services.map { "$id-${it.name}" }
 
     /** Settings key and folder name for this app's data location. */
     val storageKey get() = storageShared ?: id
-    val storageFolder get() = storageShared ?: name
+    /** A custom container's name is free text, so its library folder is named by id instead. */
+    val storageFolder get() = storageShared ?: if (custom) id else name
 }
 
-/** The app directory: what can be installed, and what is. */
+/** The app directory: built-in catalog apps plus user-defined custom OCI containers. */
 class Apps(ctx: Context, private val paths: Paths) {
-    val catalog: List<AppDef> = ctx.assets.open("apps.json").bufferedReader().use { parse(it.readText()) }
+    private val appCtx: Context = ctx.applicationContext
+    val builtInCatalog: List<AppDef> = appCtx.assets.open("apps.json").bufferedReader().use { parse(it.readText()) }
+    private val customApps = CustomApps(appCtx)
+
+    /** Built-in catalog merged with current user-defined containers (re-read when custom-apps.json changes). */
+    val catalog: List<AppDef>
+        get() {
+            val custom = customApps.all()
+            return if (custom.isEmpty()) builtInCatalog else builtInCatalog + custom.map(CustomAppsCore::toAppDef)
+        }
+
+    /** IDs reserved by built-in catalog apps and built-in non-catalog modules. */
+    val reservedIds: Set<String> get() = CustomAppsCore.RESERVED_IDS + builtInCatalog.map { it.id }
 
     private val dir = File(paths.root, "apps").also { it.mkdirs() }
 
@@ -137,6 +172,13 @@ class Apps(ctx: Context, private val paths: Paths) {
 
     fun installed() = catalog.filter(::isInstalled)
 
+    /** The app's notice with its login read from the files it keeps (never from its log); null if none or not generated yet. */
+    fun fileNotice(app: AppDef, alpineRoot: File, mask: Boolean = false): String? {
+        val text = app.noticeText ?: return null
+        if (app.noticeFields.isEmpty()) return null
+        return NoticeCore.render(text, app.noticeFields, mask) { SecretFileCore.read(alpineRoot, dataDir(app), it.path, it.pattern) }
+    }
+
     fun markInstalled(app: AppDef, on: Boolean) {
         val marker = File(dir, app.id)
         if (on) marker.writeText("") else marker.delete()
@@ -162,8 +204,9 @@ class Apps(ctx: Context, private val paths: Paths) {
                     storagePath = o.optJSONObject("storage")?.getString("path"),
                     storageLabel = o.optJSONObject("storage")?.optString("label"),
                     storageShared = o.optJSONObject("storage")?.optString("shared")?.ifEmpty { null },
-                    noticePattern = o.optJSONObject("notice")?.getString("pattern")?.let(::Regex),
+                    noticePattern = o.optJSONObject("notice")?.optString("pattern")?.ifEmpty { null }?.let(::Regex),
                     noticeText = o.optJSONObject("notice")?.getString("text"),
+                    noticeFields = noticeFields(o.optJSONObject("notice")?.optJSONObject("fields")),
                     images = images,
                     services = o.optJSONArray("services")?.let { a -> (0 until a.length()).map { service(a.getJSONObject(it)) } }.orEmpty(),
                     arches = o.optJSONArray("arches")?.strings().orEmpty(),
@@ -171,11 +214,28 @@ class Apps(ctx: Context, private val paths: Paths) {
                     openable = o.optBoolean("openable", true),
                     authSetup = authSetupSpec(o.optJSONObject("authSetup")),
                     setupNotice = o.optBoolean("setupNotice", false),
+                    after = o.optJSONArray("after")?.strings().orEmpty(),
                     connection = o.optJSONObject("connection")?.let { connection ->
                         ModuleConnection(connection.getString("username"), connection.getString("passwordFile"))
                     },
+                    gate = o.optJSONObject("gate")?.let { g ->
+                        val internal = g.getInt("internalPort")
+                        require(internal in 1024..65535 && internal != o.getInt("port")) { "${o.getString("id")}: gate.internalPort must be another port above 1023" }
+                        val auth = g.getString("auth")
+                        val file = g.getString("authFile")
+                        require(auth in GateAuthCore.KINDS && file.startsWith("/") && ".." !in file.split('/')) { "${o.getString("id")}: unknown gate.auth or gate.authFile" }
+                        GateSpec(internal, auth, file, g.optBoolean("rewriteHost", false))
+                    },
                 )
             }
+        }
+
+        private fun noticeFields(o: JSONObject?): List<NoticeField> {
+            if (o == null) return emptyList()
+            return o.keys().asSequence().sorted().map { name ->
+                val f = o.getJSONObject(name)
+                NoticeField(name, f.getString("file"), f.optString("pattern").ifEmpty { null }?.let { Regex(it, RegexOption.MULTILINE) })
+            }.toList()
         }
 
         private fun authSetupSpec(o: JSONObject?): AuthSetupSpec? {

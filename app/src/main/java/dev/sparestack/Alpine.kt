@@ -26,6 +26,8 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
      * Arguments to run [argv] as (fake) root inside Alpine, or inside another [rootfs] such as
      * a pulled container image. Pair with [processEnv]. [binds] maps host folders onto guest
      * paths; [sysvipc] emulates System V IPC, which Android kernels lack (PostgreSQL needs it).
+     * [bindHome] mounts the SSH home at /mnt/sparestack: only for the user's own interactive shell,
+     * never for modules, images or deployments (a compromised app could add an SSH key there).
      */
     fun command(
         argv: List<String>,
@@ -35,14 +37,17 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         workdir: String = "/root",
         baseEnv: Map<String, String> = BASE_ENV,
         sysvipc: Boolean = false,
+        bindHome: Boolean = false,
     ): List<String> = buildList {
         add(paths.exe("proot"))
         addAll(listOf("-0", "--link2symlink", "--kill-on-exit", "-r", rootfs.path, "-w", workdir))
         if (sysvipc) add("--sysvipc")
         for (bind in BINDS) addAll(listOf("-b", bind))
+        // Android's /dev has no shm: give the rootfs a writable /dev/shm (POSIX semaphores, Python multiprocessing).
+        addAll(ShmCore.bindArgs(shmDir(rootfs).path))
         // Android hides these from apps; programs that read them get plausible stand-ins.
         for (name in FAKE_PROC.keys + "meminfo") addAll(listOf("-b", "${File(meta, "proc/$name").path}:/proc/$name"))
-        addAll(listOf("-b", "${paths.home.path}:/mnt/sparestack"))
+        addAll(homeBind(paths.home.path, bindHome))
         // Android's own userland, so bionic programs (the MediaCodec FFmpeg) run in Alpine
         // too. The lib dir keeps its real path: the linker picks its namespace from it. Not in
         // images: they may mount their own data at /data, where the lib dir would appear.
@@ -52,20 +57,67 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             addAll(listOf("-b", paths.libDir.path))
         }
         // With storage access, expose each volume at the path Android makes accessible.
-        if (Storage.hasAccess(ctx)) for (v in Storage.volumes(ctx)) addAll(listOf("-b", v.root.path))
+        // (USB disks mounted by the root feature "disks" are skipped: mounting one must not change every module's command.)
+        if (Storage.hasAccess(ctx)) for (v in Storage.volumes(ctx)) if (!v.privateMount) addAll(listOf("-b", v.root.path))
+        // Root feature "disks": USB disks are mounted under this folder after modules start, so bind the folder itself.
+        if (Config(ctx).rootFeatureEnabled("disks")) File(ctx.filesDir, RootDisksCore.DIR_NAME).also { it.mkdirs() }.let { addAll(listOf("-b", it.path)) }
         for ((host, guest) in binds) addAll(listOf("-b", "$host:$guest"))
-        add("/usr/bin/env")
-        add("-i")
-        for ((k, v) in baseEnv + env) add("$k=$v")
+        val envBin = RootfsCore.envBinary(rootfs)
+        if (envBin != null) {
+            add(envBin)
+            add("-i")
+            for ((k, v) in baseEnv + env) add("$k=$v")
+        }
         addAll(argv)
     }
+
+    /** App-private folder bound at /dev/shm for [rootfs]; created here so it exists before any process starts. */
+    private fun shmDir(rootfs: File): File {
+        val name = if (rootfs == root) "alpine" else rootfs.name
+        return File(ShmCore.hostDir(ctx.filesDir.path, name)).also {
+            if (!it.isDirectory) it.mkdirs()
+            it.setReadable(true, false); it.setWritable(true, false); it.setExecutable(true, false)
+        }
+    }
+
+    /**
+     * [command] for a supervised module daemon. With the experimental chroot root feature on (see [RootChroot]) and the
+     * daemon eligible (Alpine rootfs, no System V IPC), this is the launcher that runs it in a real chroot as root;
+     * otherwise, and whenever root isn't ready, it is exactly [command]. The decision uses cached flags only.
+     * [name] is the daemon's name in the Supervisor. Everything else (shell, installs, deployments) uses [command].
+     */
+    fun daemonCommand(
+        name: String,
+        argv: List<String>,
+        env: Map<String, String> = emptyMap(),
+        binds: List<Pair<String, String>> = emptyList(),
+        rootfs: File = root,
+        workdir: String = "/root",
+        baseEnv: Map<String, String> = BASE_ENV,
+        sysvipc: Boolean = false,
+    ): List<String> {
+        if (RootChroot.wants(ctx, name, rootfs == root, sysvipc)) {
+            RootChroot.launchCommand(ctx, paths, this, name, argv, env, binds, workdir, baseEnv)?.let { return it }
+        }
+        return command(argv, env, binds, rootfs, workdir, baseEnv, sysvipc)
+    }
+
+    /** The folders a chroot daemon sees: what proot gets through -b in [command]. */
+    fun chrootBinds(binds: List<Pair<String, String>>): List<RootChrootCore.Bind> = RootChrootCore.binds(
+        systemDirs = BINDS,
+        androidDirs = ANDROID_DIRS.filter { File(it).exists() },
+        linkerConfig = LINKER_CONFIG.takeIf { File(it).canRead() },
+        libDir = paths.libDir.path,
+        volumeRoots = if (Storage.hasAccess(ctx)) Storage.volumes(ctx).map { it.root.path } else emptyList(),
+        specBinds = binds,
+    )
 
     /** Environment for the proot process itself. */
     fun processEnv(): Map<String, String> = buildMap {
         put("PROOT_LOADER", paths.exe("proot-loader"))
         File(paths.exe("proot-loader32")).takeIf { it.exists() }?.let { put("PROOT_LOADER_32", it.path) }
         put("PROOT_TMP_DIR", paths.tmp.path)
-        if (!seccompWorks()) put("PROOT_NO_SECCOMP", "1")
+        putAll(prootFlags())
     }
 
     /** One-line shell command that opens a login shell in Alpine, for the `alpine` alias. */
@@ -78,7 +130,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
      */
     fun shellPrefix(argv: List<String> = emptyList()): String {
         val env = processEnv().entries.joinToString(" ") { "${it.key}=${it.value}" }
-        return "$env " + command(argv).joinToString(" ")
+        return "$env " + command(argv, bindHome = true).joinToString(" ")
     }
 
     /** Updates the startup file read by new Terminal and SSH sessions. */
@@ -97,8 +149,10 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             val name = "alpine-minirootfs-$VERSION-$arch.tar.gz"
             val tgz = File(paths.tmp, name)
             log("Downloading Alpine $VERSION ($arch)…")
-            download(base + name, tgz)
-            val want = String(fetch(base + name + ".sha256")).trim().substringBefore(' ')
+            // A reading is only recorded while a job runs; the subject names this step in the progress label.
+            download(base + name, tgz) { done, total -> Jobs.reportBytes(done, total, subject = "Alpine Linux") }
+            val want = AlpineBranchCore.MINIROOTFS_SHA256[arch]
+                ?: throw IOException("no pinned Alpine checksum for $arch")
             if (sha256(tgz) != want) {
                 tgz.delete()
                 throw IOException("Alpine download is corrupt (checksum mismatch)")
@@ -122,15 +176,72 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (firstInstall) refreshShellRc()
     }
 
+    private val reposFile get() = File(root, "etc/apk/repositories")
+
+    private fun readRepositories(): String = runCatching { reposFile.readText() }.getOrDefault("")
+
+    /** Release branch this rootfs installs packages from (such as "3.24"), or null if unknown. */
+    fun branch(): String? = AlpineBranchCore.branchOf(readRepositories())
+
+    /** True when the rootfs was made by an older SpareStack and still uses an older Alpine branch. */
+    fun migrationPending(): Boolean = installed && migrationStep() != AlpineBranchCore.Step.NONE
+
+    private val migrationMarker get() = File(meta, "alpine-migrating")
+
+    private fun migrationStep() = AlpineBranchCore.step(readRepositories(), migrationMarker.exists())
+
+    /** Repositories text as it would be after the branch migration; for the update check. */
+    fun migratedRepositories(): String = AlpineBranchCore.rewriteRepositories(readRepositories())
+
+    /**
+     * Upgrades every installed apk package. A rootfs on an older Alpine branch is first moved to
+     * this build's branch (repositories rewritten, then `apk upgrade --available`, the standard
+     * release upgrade); installed modules and their data stay as they are. If the new indexes
+     * cannot be fetched the old repositories are put back, so an offline phone is left unchanged.
+     * Returns the exit code of the failing step, or 0.
+     */
+    fun upgradePackages(log: (String) -> Unit): Int {
+        val old = readRepositories()
+        when (migrationStep()) {
+            AlpineBranchCore.Step.NONE -> return run("apk update && apk upgrade --no-cache", log, progress = true)
+            AlpineBranchCore.Step.MIGRATE -> {
+                log("Moving ${AlpineBranchCore.label(AlpineBranchCore.branchOf(old))} to ${AlpineBranchCore.label(AlpineBranchCore.TARGET)}")
+                meta.mkdirs()
+                migrationMarker.writeText(old)
+                reposFile.writeText(AlpineBranchCore.rewriteRepositories(old))
+                val rc = run("apk update", log)
+                if (rc != 0) {
+                    reposFile.writeText(old)
+                    migrationMarker.delete()
+                    return rc
+                }
+            }
+            AlpineBranchCore.Step.RESUME -> {
+                log("Finishing the move to ${AlpineBranchCore.label(AlpineBranchCore.TARGET)}")
+                val rc = run("apk update", log)
+                if (rc != 0) return rc
+            }
+        }
+        // The repositories now name the new branch; the marker stays until the upgrade has
+        // succeeded, so an interrupted run is finished with --available next time.
+        val rc = run("apk upgrade --available --no-cache", log, progress = true)
+        if (rc == 0) migrationMarker.delete()
+        return rc
+    }
+
     /**
      * Runs a shell script inside Alpine, streaming output to [log]. Returns the exit code.
      * If an apk script fails with a TLS trust error (#28), the rootfs trust is repaired
      * ([repairTrust]) and the script runs once more.
+     *
+     * With [progress] (install and update jobs), `apk` and `wget` run through the [JobProgressCore.SHIM_DIR]
+     * shims, which write progress lines this function turns into [Jobs] progress instead of log lines.
+     * The programs, their arguments, output and exit codes are otherwise unchanged.
      */
-    fun run(script: String, log: (String) -> Unit, env: Map<String, String> = emptyMap()): Int {
+    fun run(script: String, log: (String) -> Unit, env: Map<String, String> = emptyMap(), progress: Boolean = false): Int {
         val seen = StringBuilder()
         val tee: (String) -> Unit = { line -> if (seen.length < 64 * 1024) seen.append(line).append('\n'); log(line) }
-        var rc = runOnce(script, tee, env)
+        var rc = runOnce(script, tee, env, progress)
         var stage = 0
         while (rc != 0 && stage < 2 && AlpineTrustCore.runsApk(script) &&
             AlpineTrustCore.isTlsTrustError(seen.toString())
@@ -138,19 +249,29 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             stage++
             if (!repairTrust(stage, log)) continue
             seen.setLength(0)
-            rc = runOnce(script, tee, env)
+            rc = runOnce(script, tee, env, progress)
         }
         return rc
     }
 
-    private fun runOnce(script: String, log: (String) -> Unit, env: Map<String, String>): Int {
-        val pb = ProcessBuilder(command(listOf("/bin/sh", "-euc", script), env))
+    private fun runOnce(script: String, log: (String) -> Unit, env: Map<String, String>, progress: Boolean = false): Int {
+        val argv = listOf("/bin/sh", "-euc", script)
+        val cmd = if (!progress) command(argv, env) else command(
+            argv,
+            env + (JobProgressCore.SHIM_ENV to "1"),
+            baseEnv = BASE_ENV + ("PATH" to JobProgressCore.SHIM_DIR + ":" + BASE_ENV.getValue("PATH")),
+        )
+        val sink: (String) -> Unit = if (!progress) log else { line ->
+            val update = if (line.length < 80) JobProgressCore.parseLine(line) else null
+            if (update != null) Jobs.report(update) else log(line)
+        }
+        val pb = ProcessBuilder(cmd)
             .directory(paths.home)
             .redirectErrorStream(true)
         pb.environment().putAll(processEnv())
         val p = pb.start()
         p.outputStream.close()
-        p.inputStream.bufferedReader().forEachLine(log)
+        p.inputStream.bufferedReader().forEachLine(sink)
         return p.waitFor()
     }
 
@@ -221,8 +342,20 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         f.setExecutable(true, false)
     }
 
+    /** The apk and wget progress shims (see [run]); they do nothing unless a job switches them on. */
+    private fun writeShims() {
+        val dir = File(root, JobProgressCore.SHIM_DIR.removePrefix("/"))
+        dir.mkdirs()
+        for (name in listOf("apk", "wget")) {
+            val f = File(dir, name)
+            ctx.assets.open("shims/$name").use { input -> f.outputStream().use { input.copyTo(it) } }
+            f.setExecutable(true, false)
+        }
+    }
+
     /** Helper scripts bound into OCI app containers that need SpareStack bootstrap logic. */
     private fun writeHelpers() {
+        writeShims()
         helpersDir.mkdirs()
         val f = File(helpersDir, AUDIOBOOKSHELF_BOOTSTRAP)
         ctx.assets.open(AUDIOBOOKSHELF_BOOTSTRAP).use { input -> f.outputStream().use { input.copyTo(it) } }
@@ -245,12 +378,17 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
 
     /** Network config for a rootfs (Alpine or an image); DNS servers change with the network. */
     fun prepareRootfs(dir: File) {
-        val etc = File(dir, "etc").also { it.mkdirs() }
+        // Images are untrusted: resolve their links inside the rootfs, and never write through one.
+        val etc = RootfsCore.resolve(dir, "etc").also { it.mkdirs() }
         File(etc, "resolv.conf").let {
+            val conf = DnsConfig.resolvConf(dnsServers())
+            // Unchanged: leave it, so running programs never see it missing (auto-deploy checks call this every few minutes).
+            if (!java.nio.file.Files.isSymbolicLink(it.toPath()) && it.isFile && runCatching { it.readText() }.getOrNull() == conf) return@let
             it.delete() // images often ship it as a symlink into /run
-            it.writeText(DnsConfig.resolvConf(dnsServers()))
+            it.writeText(conf)
         }
         File(etc, "hosts").let {
+            if (java.nio.file.Files.isSymbolicLink(it.toPath())) it.delete()
             if (!it.exists() || it.length() == 0L) it.writeText("127.0.0.1 localhost\n::1 localhost\n")
         }
     }
@@ -309,26 +447,22 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         return DnsConfig.servers(found, custom, ipv4)
     }
 
-    /**
-     * Android's app seccomp policy rejects fork(2) on ABIs that have it (x86_64, armv7), and
-     * musl uses it. proot rewrites it into clone(2), but only in plain ptrace mode, so probe
-     * whether the faster seccomp mode can fork here.
-     */
-    private fun seccompWorks(): Boolean {
-        cachedSeccomp?.let { return it }
-        val ok = try {
-            val pb = ProcessBuilder(command(listOf("/bin/sh", "-c", "/bin/true; /bin/true")))
-                .directory(paths.home).redirectErrorStream(true)
-            pb.environment()["PROOT_LOADER"] = paths.exe("proot-loader")
-            pb.environment()["PROOT_TMP_DIR"] = paths.tmp.path
-            val p = pb.start()
-            p.inputStream.readBytes()
-            p.waitFor() == 0
-        } catch (_: IOException) {
-            false
-        }
-        cachedSeccomp = ok
-        return ok
+    /** Probe fork and guest wall time once per process, preferring seccomp acceleration. */
+    private fun prootFlags(): Map<String, String> =
+        cachedProotFlags ?: AlpineClockCore.selectFlags(paths.libDir.name == "arm", ::probeProot)
+            .also { cachedProotFlags = it }
+
+    private fun probeProot(flags: Map<String, String>): Boolean = try {
+        val pb = ProcessBuilder(command(listOf("/bin/sh", "-c", "/bin/true; /bin/true; date +%s")))
+            .directory(paths.home).redirectErrorStream(true)
+        pb.environment()["PROOT_LOADER"] = paths.exe("proot-loader")
+        pb.environment()["PROOT_TMP_DIR"] = paths.tmp.path
+        pb.environment().putAll(flags)
+        val p = pb.start()
+        val out = String(p.inputStream.readBytes())
+        AlpineClockCore.probePassed(p.waitFor(), out, System.currentTimeMillis())
+    } catch (_: IOException) {
+        false
     }
 
     private fun arch(): String = when (File(ctx.applicationInfo.nativeLibraryDir).name) {
@@ -351,11 +485,14 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
     }
 
     companion object {
-        private const val BRANCH = "3.24"
-        private const val VERSION = "3.24.2"
+        /** proot arguments that mount the SSH [home] at /mnt/sparestack, or none. */
+        fun homeBind(home: String, bind: Boolean): List<String> = if (bind) listOf("-b", "$home:/mnt/sparestack") else emptyList()
+
+        private const val BRANCH = AlpineBranchCore.TARGET
+        private const val VERSION = AlpineBranchCore.TARGET_VERSION
 
         @Volatile
-        private var cachedSeccomp: Boolean? = null
+        private var cachedProotFlags: Map<String, String>? = null
 
         private val ANDROID_CA_DIRS = listOf("/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts")
         private val BINDS = listOf("/dev", "/proc", "/sys")
@@ -398,10 +535,24 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             "vmstat" to "nr_free_pages 0\npgpgin 0\npgpgout 0\npswpin 0\npswpout 0\n",
         )
 
-        private fun fetch(url: String): ByteArray = open(url).inputStream.use { it.readBytes() }
 
-        private fun download(url: String, dest: File) {
-            open(url).inputStream.use { input -> dest.outputStream().use { input.copyTo(it) } }
+        private fun download(url: String, dest: File, onProgress: ((done: Long, total: Long?) -> Unit)? = null) {
+            val conn = open(url)
+            val total = conn.contentLengthLong.takeIf { it > 0 }
+            conn.inputStream.use { input ->
+                dest.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    onProgress?.invoke(0, total)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        done += n
+                        onProgress?.invoke(done, total)
+                    }
+                }
+            }
         }
 
         private fun open(url: String): HttpURLConnection =

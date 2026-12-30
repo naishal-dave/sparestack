@@ -1,6 +1,6 @@
 # Your own mail server
 
-**Video:** [Watch the setup on the SpareStack website](https://sparestack.naishaldave.com/guides/mail/)
+**Video:** [Watch the setup on the SpareStack website](https://sparestack.seltiv.com/guides/mail/)
 
 SpareStack can run [Stalwart](https://stalw.art), a mail server with SMTP (sending and
 receiving between servers), IMAP and JMAP (for your mail apps) and a web admin. Install it
@@ -248,7 +248,7 @@ These avoid the ports SpareStack and its other apps use (8080, 8800, 8801, 8443,
 
 ## For scripts
 
-The dashboard's API (same login as the rest, `Authorization: Bearer <dashboard password>`):
+The dashboard's API (same login as the rest, `Authorization: Bearer <API token>`, an admin token from Settings → API tokens):
 
 - `GET /api/mail` status, ports, admin login, saved answers, modes and limitations
 - `POST /api/mail/setup` the wizard's answers

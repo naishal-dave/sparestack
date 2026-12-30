@@ -2,7 +2,7 @@
 
 `site/` is the complete, buildless GitHub Pages artifact. Edit its HTML, `styles.css` and
 `main.js` directly. No npm install, bundler or third-party font service is needed.
-Source files use https://sparestack.naishaldave.com as the canonical origin. The Pages workflow substitutes its deployment URL, base path, and repository before publishing.
+The canonical origin is https://sparestack.seltiv.com/. Do not prefix assets with `/sparestack/`.
 
 ## Preview and checks
 
@@ -45,7 +45,8 @@ frames, encoded in Chrome with canvas/MediaRecorder at 1280×800 and 30 fps, wit
 `--videos-only` skips still capture. The encoder tab must be foregrounded while encoding.
 The script rejects captures with too few distinct frames. Browser QA checks playback too.
 
-The optimizer converts dashboard screenshots to WebP and updates selected README PNGs at stable paths. It removes
+The seven supplied phone PNGs and three MP4 recordings remain untouched in `site/media/new/`.
+The optimizer makes WebP copies and updates selected README PNGs at stable paths. It removes
 intermediate dashboard PNGs from `site/media/` after copying the best to `docs/screenshots/`.
 `social.html` is the source for the 1280×640 PNG social preview, rendered with Chrome.
 
@@ -64,7 +65,7 @@ time. `dashboard-deploys` now shows the Pipelines tab.
 Windows 11 virtual camera and macOS input remain experimental; release notes also limit
 physical multi-phone load-balancing verification. Per-ABI APKs are about 50 to 60 MB and the
 universal APK is larger.
-Desktop's approximately 1 MB figure applies to Linux. Every download link points at the v1.2.0 tag, because /releases/latest skips pre-releases. Asset names follow
+Desktop's approximately 1 MB figure applies to Linux. Every download link points at the v2.1.0 tag, because /releases/latest skips pre-releases. Asset names follow
 the Desktop and release workflows.
 
 The final copy pass rewrote the hero, release band, grouped features, phone/dashboard tour,

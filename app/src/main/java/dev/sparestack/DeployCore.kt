@@ -221,7 +221,9 @@ class PipelineRuns(private val dir: File, private val keep: Int = 20, private va
         val f = file(run.getString("id")) ?: return
         val tmp = File(f.path + ".tmp")
         tmp.writeText(run.toString())
-        tmp.renameTo(f)
+        // Replaces the old file in one step; File.renameTo silently fails on Windows when it exists.
+        java.nio.file.Files.move(tmp.toPath(), f.toPath(),
+            java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }
 
     @Synchronized
@@ -511,4 +513,79 @@ object UploadArchive {
         val s = string(b, off, len).trim()
         return if (s.isEmpty()) 0 else s.toLongOrNull(8) ?: -1
     }
+}
+
+/**
+ * The git half of a deploy build. The repository lives in `/srv/.sparestack/<id>.git`, outside the
+ * served tree, because Static and PHP deployments publish the whole project directory and
+ * `/.git/config` (remote URL, possibly with an access token) and the full history would be
+ * downloadable from the deployment's port. The project keeps only a `.git` pointer file
+ * (`gitdir: ...`), and the token is never stored: it is passed on the fetch command line and the
+ * stored remote URL has its userinfo removed. Deployments built before this change are migrated
+ * in place on their next build.
+ */
+object GitDeploy {
+    private val SHA = Regex("[0-9a-f]{40}")
+
+    /** Outcome of one auto-deploy poll of a branch. */
+    sealed class Poll {
+        object Redeploy : Poll()
+        object UpToDate : Poll()
+        class Failed(val reason: String) : Poll()
+    }
+
+    /**
+     * The branch's commit from `git ls-remote` output, or null. Stderr shares the stream, so
+     * warnings and notices are skipped; lines are `<sha><TAB><ref>` (or a bare sha). With several
+     * matching refs the exact `refs/heads/<branch>` wins; otherwise the output is ambiguous.
+     */
+    fun parseRemoteHead(lines: List<String>, branch: String): String? {
+        val found = lines.mapNotNull { raw ->
+            val line = raw.trim()
+            val sha = line.substringBefore('\t').trim()
+            if (!SHA.matches(sha)) null else sha to line.substringAfter('\t', "").trim()
+        }
+        val exact = found.filter { it.second == "refs/heads/$branch" }
+        return (if (exact.isNotEmpty()) exact else found).map { it.first }.distinct().singleOrNull()
+    }
+
+    /** Decides what to do after polling: [rc] and [lines] from the ls-remote script, [stored] the deployed commit. */
+    fun poll(rc: Int, lines: List<String>, branch: String, stored: String?): Poll {
+        if (rc != 0) {
+            val tail = lines.map { it.trim() }.lastOrNull { it.isNotEmpty() }
+            return Poll.Failed("git ls-remote exited with $rc" + (tail?.let { ": ${it.take(160)}" } ?: ""))
+        }
+        val head = parseRemoteHead(lines, branch) ?: return Poll.Failed("no commit found for branch $branch")
+        return if (head == stored?.trim()) Poll.UpToDate else Poll.Redeploy
+    }
+
+    fun gitDir(id: String, meta: String = "/srv/.sparestack") = "$meta/$id.git"
+
+    /** Needs `$dir`, `$meta`, `$REPO`, `$BRANCH` set; leaves the shell in the project directory. */
+    fun fetchScript(id: String, meta: String = "/srv/.sparestack"): String = """
+        |command -v git >/dev/null || apk add --no-cache git ca-certificates
+        |# proot can only fake hard links, which git uses for new objects by default.
+        |git config --global core.createObject rename
+        |gd=${gitDir(id, meta)}
+        |# The URL without any user:token@ part, which is all that is kept on disk.
+        |clean=§(printf '%s' "§REPO" | sed -E 's#^(https?://)[^/]*@#\1#')
+        |if [ -d "§dir/.git" ] && [ ! -L "§dir/.git" ]; then
+        |  # Built before the repository moved out of the served tree: move it and drop the token.
+        |  rm -rf "§gd"
+        |  (cd "§dir" && git init -q --separate-git-dir="§gd" >/dev/null)
+        |fi
+        |if [ -f "§dir/.git" ] && [ -d "§gd" ]; then
+        |  cd "§dir"
+        |  git remote set-url origin "§clean"
+        |  git fetch --depth 1 "§REPO" "§BRANCH"
+        |  git reset --hard FETCH_HEAD
+        |  git clean -fdx -e node_modules -e .venv
+        |else
+        |  rm -rf "§dir" "§gd"
+        |  git clone --depth 1 --branch "§BRANCH" --separate-git-dir="§gd" "§REPO" "§dir"
+        |  cd "§dir"
+        |  git remote set-url origin "§clean"
+        |fi
+        |echo "commit §(git rev-parse --short HEAD): §(git log -1 --format=%s)"
+    """.trimMargin().replace('§', '$')
 }

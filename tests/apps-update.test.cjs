@@ -26,13 +26,15 @@ test('apk apps list non-empty packages matching their install script', () => {
   }
 });
 
-test('oci apps pin immutable image tags (never :latest)', () => {
+test('oci apps pin every image by digest (never :latest)', () => {
   for (const app of catalog.filter(a => a.update.kind === 'oci')) {
     const entries = Object.entries(app.images || {});
     assert.ok(entries.length > 0, `${app.id} oci update requires non-empty images`);
     for (const [key, ref] of entries) {
       assert.ok(!ref.endsWith(':latest'), `${app.id} image "${key}" must not use :latest (${ref})`);
-      assert.ok(ref.includes(':') || ref.includes('@sha256:'), `${app.id} image "${key}" must pin a version tag or digest (${ref})`);
+      // The digest makes it that exact image (Oci checks it); a tag in front, when the image has
+      // version tags, says which version it is.
+      assert.match(ref, /^[^@]+@sha256:[0-9a-f]{64}$/, `${app.id} image "${key}" must be pinned by digest, name[:tag]@sha256:<digest> (${ref})`);
     }
   }
 });
@@ -56,15 +58,33 @@ test('stamp apps match their single source of truth', () => {
         assert.equal(app.update.target, `${ver}/${cli}`, 'stalwart update.target must match VER/CLI_VER in install script');
         assert.ok(app.install.includes(app.update.file), 'stalwart install script must write update.file');
       }
-      if (app.id === 'filex') {
+      if (app.id === 'filex' || app.id === 'holyarrs') {
         const ver = /^VER=(\S+)$/m.exec(app.install)?.[1];
-        assert.equal(app.update.target, ver, 'filex update.target must match VER in install script');
-        assert.ok(app.install.includes(app.update.file), 'filex install script must write update.file');
-        assert.ok(app.arches?.length, 'filex lists the CPUs it has builds for');
+        assert.equal(app.update.target, ver, `${app.id} update.target must match VER in install script`);
+        assert.ok(app.install.includes(app.update.file), `${app.id} install script must write update.file`);
+        assert.ok(app.arches?.length, `${app.id} lists the CPUs it has builds for`);
         for (const a of app.arches) {
           const line = new RegExp(`^\\s+${archMap[a]}\\)\\s.*\\bSUM=([0-9a-f]{64})\\b`, 'm');
-          assert.ok(line.test(app.install), `filex install script pins a SHA-256 for ${a}`);
+          assert.ok(line.test(app.install), `${app.id} install script pins a SHA-256 for ${a}`);
         }
+      }
+      if (app.id === 'opencode') {
+        const ver = /^VER=(\S+)$/m.exec(app.install)?.[1];
+        assert.equal(app.update.target, ver, 'opencode update.target must match VER in install script');
+        assert.ok(app.install.includes(app.update.file), 'opencode install script must write update.file');
+        assert.deepEqual(app.arches, ['arm64', 'amd64'], 'opencode publishes no 32-bit Linux build');
+        for (const a of app.arches) {
+          const line = new RegExp(`^\\s+${archMap[a]}\\)\\s.*\\bSUM=([0-9a-f]{64})\\b`, 'm');
+          assert.ok(line.test(app.install), `opencode install script pins a SHA-256 for ${a}`);
+        }
+        const stampAt = app.install.lastIndexOf(app.update.file);
+        assert.ok(stampAt > app.install.indexOf('mv /usr/local/bin/opencode.new'), 'opencode writes its stamp after the binary is in place');
+      }
+      if (app.id === 'brightbean') {
+        const ver = /^VER=([0-9a-f]{40})$/m.exec(app.install)?.[1];
+        assert.equal(app.update.target, ver, 'brightbean update.target must match pinned commit VER in install script');
+        assert.ok(/^SUM=([0-9a-f]{64})$/m.test(app.install), 'brightbean install script pins a SHA-256');
+        assert.ok(app.install.includes(app.update.file), 'brightbean install script must write update.file');
       }
     }
   }
@@ -97,5 +117,40 @@ test('apps declaring authSetup specify a valid driver and required config', () =
     if (app.authSetup.kind === 'audiobookshelf') {
       assert.ok(typeof app.authSetup.dataDir === 'string' && app.authSetup.dataDir.length > 0, `${app.id} audiobookshelf authSetup requires dataDir`);
     }
+  }
+});
+
+test('"after" lists name other catalog apps and never form a cycle', () => {
+  const ids = new Set(catalog.map(a => a.id));
+  const graph = new Map();
+  for (const app of catalog) {
+    if (app.after === undefined) continue;
+    assert.ok(Array.isArray(app.after) && app.after.length > 0, `${app.id} "after" must be a non-empty array`);
+    assert.equal(new Set(app.after).size, app.after.length, `${app.id} "after" repeats an id`);
+    for (const dep of app.after) {
+      assert.equal(typeof dep, 'string', `${app.id} "after" entries must be strings`);
+      assert.ok(ids.has(dep), `${app.id} starts after unknown module "${dep}"`);
+      assert.notEqual(dep, app.id, `${app.id} cannot start after itself`);
+      assert.ok(Number.isInteger(catalog.find(a => a.id === dep).port), `${dep} needs a port to be waited for`);
+    }
+    graph.set(app.id, app.after);
+  }
+  const done = new Set(), path = [];
+  const visit = id => {
+    assert.ok(!path.includes(id), `"after" cycle: ${[...path, id].join(' -> ')}`);
+    if (done.has(id)) return;
+    path.push(id);
+    (graph.get(id) || []).forEach(visit);
+    path.pop();
+    done.add(id);
+  };
+  [...graph.keys()].forEach(visit);
+  assert.deepEqual(catalog.find(a => a.id === 'homeassistant').after, ['mosquitto']);
+});
+
+test('the catalog never uses what is reserved for user containers', () => {
+  for (const app of catalog) {
+    assert.ok(!app.id.startsWith('custom-'), `${app.id}: ids starting with custom- belong to user containers`);
+    assert.notEqual(app.update.kind, 'oci-remote', `${app.id}: oci-remote is only for user containers`);
   }
 });

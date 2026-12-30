@@ -60,10 +60,16 @@ enum class Haptic { Confirm, Reject, ToggleOn, ToggleOff, Tick }
 /** What sits at the end of a list row. */
 enum class Trailing { None, Chevron, External }
 
-/** Apply the app’s English locale even if the system locale is different. */
+/**
+ * Per-app language without AppCompat: a screen is built on a context whose configuration
+ * carries the chosen locale, so every `getString` and layout inflation uses it.
+ * "Follow the phone" returns the base context untouched, except Arabic phones (Western digits)
+ * and Chinese phones (the zh-TW catalogue or English fallback; see [LocaleCore.followed]).
+ */
 object AppLocale {
-    fun wrap(base: Context): Context {
-        val locale = Locale.ENGLISH
+    fun wrap(base: Context, pref: String): Context {
+        val tag = LocaleCore.tag(pref) ?: LocaleCore.followed(Locale.getDefault()) ?: return base
+        val locale = Locale.forLanguageTag(tag)
         val config = Configuration()
         config.setLocale(locale)
         config.setLayoutDirection(locale)
@@ -559,7 +565,13 @@ class MobileUi(val activity: Activity) {
     fun iconButton(icon: Icon, description: String, tonal: Boolean = false, color: Int? = null, action: () -> Unit): FrameLayout =
         FrameLayout(activity).apply {
             val fg = color ?: if (tonal) p.onSecondaryContainer else p.onSurfaceVariant
-            val circle = InsetDrawable(oval(if (tonal) p.secondaryContainer else Color.TRANSPARENT), dp(4))
+            // A visible ring when a D-pad, keyboard or remote moves focus here.
+            val rest = oval(if (tonal) p.secondaryContainer else Color.TRANSPARENT)
+            val focusRing = oval(p.alpha(p.primary, 0.12f)).apply { setStroke(dp(2), p.primary) }
+            val circle = InsetDrawable(StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), focusRing)
+                addState(intArrayOf(), rest)
+            }, dp(4))
             background = RippleDrawable(ColorStateList.valueOf(p.alpha(fg, 0.12f)), circle, InsetDrawable(oval(Color.WHITE), dp(4)))
             addView(IconView(activity, icon, fg), FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
             layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
@@ -869,6 +881,12 @@ class MobileUi(val activity: Activity) {
                 (eye.getChildAt(0) as IconView).alpha = if (shown) 1f else 0.7f
             }
             frame.addView(eye, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(4) })
+            // The eye overlaps the field, so geometric focus search cannot reach it: wire it by id so a
+            // D-pad (Right at the end of the text, or Left in RTL) lands on it. The keyboard's Next key
+            // keeps moving to the next field (the eye is not focusable in touch mode).
+            eye.id = View.generateViewId()
+            if (rtl) edit.nextFocusLeftId = eye.id else edit.nextFocusRightId = eye.id
+            if (rtl) eye.nextFocusRightId = edit.id else eye.nextFocusLeftId = edit.id
             box.addView(frame, lp())
         } else box.addView(edit, lp())
         val support = text(supporting.orEmpty(), TypeStyle.BodySmall, p.onSurfaceVariant).apply { visibility = if (supporting == null) View.GONE else View.VISIBLE }
@@ -901,11 +919,15 @@ class MobileUi(val activity: Activity) {
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
             scrim.setBackgroundColor(p.alpha(Color.BLACK, 0.45f)); scrim.alpha = 0f
             scrim.setOnClickListener { close() }
+            // A tap outside closes the sheet, but a D-pad or remote must start on the sheet's content:
+            // a clickable view is focusable by default, and the scrim would take focus and close on Enter.
+            scrim.isFocusable = false
             scrim.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             frame.addView(scrim, FrameLayout.LayoutParams(-1, -1))
 
             panel.background = corners(p.surfaceLow, Shape.XL, 0)
             panel.isClickable = true
+            panel.isFocusable = false // clickable only to keep taps from reaching the scrim
             val handleZone = FrameLayout(activity).apply {
                 addView(View(activity).apply { background = shape(p.alpha(p.onSurfaceVariant, 0.4f), Shape.FULL) },
                     FrameLayout.LayoutParams(dp(32), dp(4), Gravity.CENTER))
@@ -1082,6 +1104,35 @@ class MobileUi(val activity: Activity) {
         return s.show()
     }
 
+    /**
+     * Prominent disclosure shown before Android's own permission or special-access request.
+     * "Continue" runs [onContinue] (which should start the system request); "Not now" does nothing.
+     */
+    fun disclose(kind: DisclosureCore.Kind, onContinue: () -> Unit): Sheet {
+        val title = when (kind) {
+            DisclosureCore.Kind.CAMERA_MIC -> R.string.disclosure_camera_mic_title
+            DisclosureCore.Kind.CAMERA -> R.string.disclosure_camera_title
+            DisclosureCore.Kind.BATTERY -> R.string.disclosure_battery_title
+            DisclosureCore.Kind.STORAGE -> R.string.disclosure_storage_title
+            DisclosureCore.Kind.FULL_SCREEN -> R.string.disclosure_full_screen_title
+            DisclosureCore.Kind.NEARBY_WIFI -> R.string.disclosure_nearby_wifi_title
+            DisclosureCore.Kind.INSTALL_UPDATES -> R.string.disclosure_install_updates_title
+        }
+        val body = when (kind) {
+            DisclosureCore.Kind.CAMERA_MIC -> R.string.disclosure_camera_mic_body
+            DisclosureCore.Kind.CAMERA -> R.string.disclosure_camera_body
+            DisclosureCore.Kind.BATTERY -> R.string.disclosure_battery_body
+            DisclosureCore.Kind.STORAGE -> R.string.disclosure_storage_body
+            DisclosureCore.Kind.FULL_SCREEN -> R.string.disclosure_full_screen_body
+            DisclosureCore.Kind.NEARBY_WIFI -> R.string.disclosure_nearby_wifi_body
+            DisclosureCore.Kind.INSTALL_UPDATES -> R.string.disclosure_install_updates_body
+        }
+        val s = sheet(activity.getString(title))
+        s.body.addView(text(activity.getString(body), TypeStyle.BodyLarge, p.onSurfaceVariant), lp(top = Space.XS))
+        s.actions(activity.getString(R.string.disclosure_continue), ButtonKind.Filled, activity.getString(R.string.disclosure_not_now)) { onContinue(); true }
+        return s.show()
+    }
+
     // --- snackbars ----------------------------------------------------------------------------
 
     private var snack: View? = null
@@ -1178,15 +1229,17 @@ open class MobileActivity : Activity() {
     protected lateinit var design: MobileUi
     private var appearance = ""
     private var dynamic = true
+    private var language = LocaleCore.SYSTEM
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLocale.wrap(newBase))
+        super.attachBaseContext(AppLocale.wrap(newBase, Config(newBase).language))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val cfg = Config(this)
         appearance = cfg.appearance
         dynamic = cfg.dynamicColor
+        language = cfg.language
         setTheme(if (MobileUi.dark(this)) R.style.AppThemeDark else R.style.AppTheme)
         super.onCreate(savedInstanceState)
         design = MobileUi(this)
@@ -1197,7 +1250,7 @@ open class MobileActivity : Activity() {
         super.onResume()
         if (!AppLock.requireUnlock(this)) return
         val cfg = Config(this)
-        if (appearance != cfg.appearance || dynamic != cfg.dynamicColor) { recreate(); return }
+        if (appearance != cfg.appearance || dynamic != cfg.dynamicColor || language != cfg.language) { recreate(); return }
         onResumeUnlocked()
     }
 

@@ -36,6 +36,9 @@ class Routines(context: Context, private val ai: Ai) {
     private val file = File(dir, "routines.json")
     private val briefsFile = File(dir, "briefs.json")
     private val prefs = ctx.getSharedPreferences("routines", Context.MODE_PRIVATE)
+    /** Email password and push tokens, encrypted; older plaintext values move over on first read. */
+    private val secrets = SecretStore(prefs)
+    private fun secret(name: String) = secrets.get(name).orEmpty()
     private val scheduler = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "routines-clock").apply { isDaemon = true } }
     // One routine at a time: a phone running a model has no room for two.
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "routines").apply { isDaemon = true } }
@@ -103,28 +106,41 @@ class Routines(context: Context, private val ai: Ai) {
     private fun run(r: JSONObject): JSONObject {
         val model = r.optString("model")
         val target = ai.target(model)
+        // Routines saved before the briefing options existed have none, which means the earlier behaviour.
+        val options = BriefingOptions.from(r.optJSONObject("options"))
+        val plan = BriefingPlan.of(options, ai.contextTokens(target))
+        val deadline = if (options.timeoutSec > 0) System.currentTimeMillis() + options.timeoutSec * 1000L else 0L
+        // Each model call may take only what is left of the processing timeout.
+        fun chat(messages: JSONArray, maxTokens: Int): Pair<String, AiCore.Target> {
+            var wait: Int? = null
+            if (deadline > 0) {
+                val left = deadline - System.currentTimeMillis()
+                if (left <= 0) throw IOException("Processing took longer than the timeout of ${options.timeoutSec} seconds")
+                wait = left.coerceIn(1000, Int.MAX_VALUE.toLong()).toInt()
+            }
+            try { return ai.chat(model, messages, maxTokens, wait) }
+            catch (e: java.net.SocketTimeoutException) { throw IOException("Processing took longer than the timeout of ${options.timeoutSec} seconds") }
+        }
         val sources = r.optJSONArray("sources") ?: JSONArray()
         val sections = (0 until sources.length()).map { i ->
             val s = sources.getJSONObject(i)
-            try { read(s) } catch (e: Exception) { Section(label(s), "(couldn't read it: ${e.message ?: e.javaClass.simpleName})") }
+            try { read(s, options) } catch (e: Exception) { Section(label(s), "(couldn't read it: ${e.message ?: e.javaClass.simpleName})") }
         }
         if (sections.any { it.email } && !target.local && !r.optBoolean("cloudEmail")) {
             throw IOException("This routine reads email, so it only uses a model on this phone. Allow cloud models for it, or pick a local model.")
         }
         // Map: shrink long sources first, so a small model's context holds them all.
         val parts = sections.map { s ->
-            if (s.text.length <= 2500) s.title to s.text
-            else s.title to ai.chat(model, messages(
-                "You condense source material for a personal briefing. Keep names, numbers and dates. Use only what is given.",
-                "Source: ${s.title}\n\n${s.text.take(9000)}\n\nList its most important points as at most 6 short bullet points.",
+            if (options.skipIntermediate || s.text.length <= plan.summarizeAbove) s.title to s.text
+            else s.title to chat(messages(
+                options.summarySystem(),
+                "Source: ${s.title}\n\n${s.text.take(plan.summarizeInput)}\n\nList its most important points as at most 6 short bullet points.",
             ), 400).first
         }
-        val material = parts.joinToString("\n\n") { (t, x) -> "## $t\n${x.take(3000)}" }.take(12000)
+        val material = BriefingText.material(parts, plan)
         val now = ZonedDateTime.now()
-        val (text, used) = ai.chat(model, messages(
-            "You write short personal briefings from the material given. Use only that material and say when something is missing. " +
-                "Now is ${now.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH))}. " +
-                "Write plain text: short paragraphs or bullet points, no tables.",
+        val (text, used) = chat(messages(
+            options.finalSystem(now.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH))),
             // Material first, the request last: small on-phone models follow what they read last, and
             // with the request first a 0.5B model wrote only about the final section.
             "$material\n\n---\nUsing every section above (${parts.joinToString { it.first }}): " +
@@ -149,10 +165,10 @@ class Routines(context: Context, private val ai: Ai) {
         else -> "Source"
     }
 
-    private fun read(s: JSONObject): Section = when (s.optString("type")) {
+    private fun read(s: JSONObject, o: BriefingOptions): Section = when (s.optString("type")) {
         "rss" -> {
             val bytes = get(s.getString("url"))
-            val items = RoutineText.feed(bytes)
+            val items = RoutineText.feed(bytes, o.maxArticles, o.maxChars)
             if (items.isEmpty()) throw IOException("not a news feed")
             Section(label(s), items.joinToString("\n") { "- ${it.title}${if (it.summary.isNotEmpty()) ": ${it.summary}" else ""}" })
         }
@@ -174,7 +190,7 @@ class Routines(context: Context, private val ai: Ai) {
         require(url.startsWith("https://") || url.startsWith("http://")) { "only web addresses" }
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "SpareStack/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("User-Agent", "SpareStack/0.9 (+https://github.com/naishaldev/sparestack)")
         }
         try {
             if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
@@ -206,7 +222,7 @@ class Routines(context: Context, private val ai: Ai) {
     private fun mail(): String {
         val host = prefs.getString("email_host", "").orEmpty()
         val user = prefs.getString("email_user", "").orEmpty()
-        val pass = prefs.getString("email_password", "").orEmpty()
+        val pass = secret("email_password")
         if (host.isEmpty() || user.isEmpty()) throw IOException("set up email in AI → Routines first")
         val since = ZonedDateTime.now().minusHours(prefs.getInt("email_hours", 12).toLong())
         return imap(host, prefs.getInt("email_port", 993), user, pass) { cmd ->
@@ -279,11 +295,11 @@ class Routines(context: Context, private val ai: Ai) {
             post("$server/${URLEncoder.encode(topic, "UTF-8")}", text.take(4000).toByteArray(), "text/plain",
                 buildMap {
                     put("Title", title.filter { it.code in 32..126 }.ifEmpty { "SpareStack" })
-                    prefs.getString("ntfy_token", "")?.takeIf { it.isNotEmpty() }?.let { put("Authorization", "Bearer $it") }
+                    secret("ntfy_token").takeIf { it.isNotEmpty() }?.let { put("Authorization", "Bearer $it") }
                 })
         }
         if (r.optBoolean("telegram")) attempt("telegram") {
-            val token = prefs.getString("telegram_token", "").orEmpty().ifEmpty { throw IOException("set up Telegram first") }
+            val token = secret("telegram_token").ifEmpty { throw IOException("set up Telegram first") }
             val body = JSONObject().put("chat_id", prefs.getString("telegram_chat", "")).put("text", "$title\n\n$text".take(4000))
             post("https://api.telegram.org/bot$token/sendMessage", body.toString().toByteArray(), "application/json")
         }
@@ -335,14 +351,17 @@ class Routines(context: Context, private val ai: Ai) {
     }
 
     private fun json() = JSONObject()
-        .put("routines", JSONArray().apply { all().forEach { put(JSONObject(it.toString()).put("running", running == it.optString("id"))) } })
+        .put("routines", JSONArray().apply { all().forEach { put(JSONObject(it.toString()).put("options", BriefingOptions.from(it.optJSONObject("options")).toJson()).put("running", running == it.optString("id"))) } })
+        .put("defaults", JSONObject().put("systemPrompt", "${BriefingOptions.DEFAULT_SYSTEM} ${BriefingOptions.DEFAULT_FORMAT}")
+            .put("intermediatePrompt", BriefingOptions.DEFAULT_INTERMEDIATE).put("maxArticles", BriefingOptions.DEFAULT_ARTICLES)
+            .put("maxChars", BriefingOptions.DEFAULT_CHARS).put("maxPrompt", BriefingOptions.MAX_PROMPT))
         .put("settings", JSONObject()
             .put("email", JSONObject().put("host", prefs.getString("email_host", "")).put("port", prefs.getInt("email_port", 993))
-                .put("user", prefs.getString("email_user", "")).put("hasPassword", !prefs.getString("email_password", "").isNullOrEmpty())
+                .put("user", prefs.getString("email_user", "")).put("hasPassword", secret("email_password").isNotEmpty())
                 .put("hours", prefs.getInt("email_hours", 12)))
             .put("ntfy", JSONObject().put("server", prefs.getString("ntfy_server", "https://ntfy.sh")).put("topic", prefs.getString("ntfy_topic", ""))
-                .put("hasToken", !prefs.getString("ntfy_token", "").isNullOrEmpty()))
-            .put("telegram", JSONObject().put("chat", prefs.getString("telegram_chat", "")).put("hasToken", !prefs.getString("telegram_token", "").isNullOrEmpty())))
+                .put("hasToken", secret("ntfy_token").isNotEmpty()))
+            .put("telegram", JSONObject().put("chat", prefs.getString("telegram_chat", "")).put("hasToken", secret("telegram_token").isNotEmpty())))
 
     private fun saveRoutine(b: JSONObject): Response {
         val name = Peer.cleanName(b.optString("name")).ifEmpty { return Response.error(400, "Give the routine a name") }
@@ -369,6 +388,7 @@ class Routines(context: Context, private val ai: Ai) {
                 else -> return Response.error(400, "Unknown source")
             }
         }
+        val options = try { BriefingOptions.from(b.optJSONObject("options")) } catch (e: IllegalArgumentException) { return Response.error(400, e.message ?: "Invalid briefing options") }
         val speak = b.optString("speak")
         if (speak.isNotEmpty() && speak != "self" && Cluster.instance?.state?.peer(speak) == null) return Response.error(400, "Pick a phone in the cluster to speak on")
         val list = all()
@@ -379,6 +399,7 @@ class Routines(context: Context, private val ai: Ai) {
             .put("model", model).put("cloudEmail", b.optBoolean("cloudEmail")).put("speak", speak)
             .put("ntfy", b.optBoolean("ntfy")).put("telegram", b.optBoolean("telegram"))
             .put("nextRun", schedule.next(ZonedDateTime.now()).toInstant().toEpochMilli())
+            .put("options", options.toJson())
             .put("lastRun", old?.optLong("lastRun") ?: 0).put("lastError", old?.opt("lastError") ?: JSONObject.NULL)
         save(list.filter { it.optString("id") != id } + r)
         return Response.json(r)
@@ -386,6 +407,8 @@ class Routines(context: Context, private val ai: Ai) {
 
     private fun saveSettings(b: JSONObject): Response {
         val e = prefs.edit()
+        // Secrets are written only after every field has been checked, like the rest.
+        val newSecrets = LinkedHashMap<String, String?>()
         b.optJSONObject("email")?.let { m ->
             val host = m.optString("host").trim()
             if (host.isNotEmpty() && !Peer.validHost(host)) return Response.error(400, "Enter the IMAP server, like imap.gmail.com")
@@ -393,8 +416,11 @@ class Routines(context: Context, private val ai: Ai) {
             if (port !in 1..65535) return Response.error(400, "Invalid port")
             e.putString("email_host", host).putInt("email_port", port).putString("email_user", m.optString("user").trim())
                 .putInt("email_hours", m.optInt("hours", 12).coerceIn(1, 168))
-            m.optString("password").takeIf { it.isNotEmpty() }?.let { e.putString("email_password", it) }
-            if (m.optBoolean("clear")) e.remove("email_password").remove("email_host").remove("email_user")
+            m.optString("password").takeIf { it.isNotEmpty() }?.let { newSecrets["email_password"] = it }
+            if (m.optBoolean("clear")) {
+                e.remove("email_host").remove("email_user")
+                newSecrets["email_password"] = null
+            }
         }
         b.optJSONObject("ntfy")?.let { m ->
             val server = m.optString("server", "https://ntfy.sh").trim().trimEnd('/').ifEmpty { "https://ntfy.sh" }
@@ -402,7 +428,7 @@ class Routines(context: Context, private val ai: Ai) {
             val topic = m.optString("topic").trim()
             if (topic.isNotEmpty() && !Regex("[A-Za-z0-9_-]{1,64}").matches(topic)) return Response.error(400, "Topics use letters, digits, - and _")
             e.putString("ntfy_server", server).putString("ntfy_topic", topic)
-            m.optString("token").takeIf { it.isNotEmpty() }?.let { e.putString("ntfy_token", it) }
+            m.optString("token").takeIf { it.isNotEmpty() }?.let { newSecrets["ntfy_token"] = it }
         }
         b.optJSONObject("telegram")?.let { m ->
             val chat = m.optString("chat").trim()
@@ -410,10 +436,11 @@ class Routines(context: Context, private val ai: Ai) {
             e.putString("telegram_chat", chat)
             m.optString("token").trim().takeIf { it.isNotEmpty() }?.let {
                 if (!Regex("\\d{5,15}:[A-Za-z0-9_-]{20,64}").matches(it)) return Response.error(400, "That bot token doesn't look right")
-                e.putString("telegram_token", it)
+                newSecrets["telegram_token"] = it
             }
         }
         e.commit()
+        newSecrets.forEach { (name, value) -> if (value == null) secrets.remove(name) else secrets.put(name, value) }
         // Check the email login right away, so mistakes show now rather than at 7 am.
         if (b.optJSONObject("email")?.optString("host")?.isNotEmpty() == true) {
             try { mail() } catch (ex: Exception) { return Response.error(400, "Saved, but reading email failed: ${ex.message}") }

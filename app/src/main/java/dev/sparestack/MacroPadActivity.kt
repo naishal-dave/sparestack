@@ -419,7 +419,7 @@ class MacroPadActivity : MobileActivity() {
         sheet.body.addView(design.button("Pair a computer", ButtonKind.Filled, Icon.Plus) { sheet.close(); pairing() }, design.lp(top = 16))
         sheet.body.addView(design.button(if (DesktopWebcamService.instance == null) "Enable Desktop webcam" else "Disable Desktop webcam", ButtonKind.Tonal, Icon.Camera) {
             if (DesktopWebcamService.instance != null) DesktopWebcamService.stop(this)
-            else if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.CAMERA), 42)
+            else if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) design.disclose(DisclosureCore.Kind.CAMERA) { requestPermissions(arrayOf(Manifest.permission.CAMERA), 42) }
             else { DesktopWebcamService.arm(this); toast("Webcam enabled; connect from SpareStack Desktop") }
             sheet.close()
         }, design.lp(top = 12))
@@ -443,7 +443,7 @@ class MacroPadActivity : MobileActivity() {
         sheet.body.addView(expiry)
         val address = Device.localIps().firstOrNull()?.let { "http://${if (':' in it) "[$it]" else it}:${Config(this).dashboardPort}" } ?: "http://<phone-address>:${Config(this).dashboardPort}"
         val command = "sparestack-desktop pair $address ${code.getString("code")}"
-        sheet.body.addView(design.text(getString(R.string.macropad_pair_instructions), TypeStyle.BodyMedium), design.lp(top = 20))
+        sheet.body.addView(design.text("1. Install SpareStack Desktop from github.com/naishaldev/sparestack/releases.\n\n2. On your computer, run the command below or pair using its local page.\n\n3. Keep SpareStack Desktop running. Your buttons light up when actions are acknowledged.", TypeStyle.BodyMedium), design.lp(top = 20))
         sheet.body.addView(design.text(command, TypeStyle.BodyMedium).apply { setTextIsSelectable(true) }, design.lp(top = 16))
         sheet.body.addView(design.button("Copy pairing command", ButtonKind.Tonal, Icon.Copy) { design.copy("Pairing command", command, sensitive = true) }, design.lp(top = 12))
         val tick = object : Runnable {

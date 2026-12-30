@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.text.InputFilter
 import android.view.Gravity
@@ -30,12 +31,16 @@ class AppsActivity : MobileActivity() {
     private val cards = mutableListOf<Card>()
     private var query = ""
     private lateinit var noMatches: TextView
-    private var filter = 0
+    private var filter = AppLibraryCore.Filter.ALL
+    /** The list as drawn (see [AppLibraryCore.arrange]); empty until the next refresh rebuilds it. */
+    private var shown = emptyList<String>()
     private var subtitle: TextView? = null
     private lateinit var job: MobileUi.Banner
     private lateinit var jobProgress: LinearProgress
     private lateinit var updateAllBanner: MobileUi.Banner
     private lateinit var emptyInstalled: View
+    private lateinit var emptyRunning: View
+    private lateinit var list: LinearLayout
     private var errorSeen: String? = null
 
     // Asked once: the phone's RAM can't change while the app runs.
@@ -52,7 +57,22 @@ class AppsActivity : MobileActivity() {
         override fun run() { refresh(); ui.postDelayed(this, 1000) }
     }
 
+    /** Apps whose card isn't built yet, in the order they are shown, with the position that picks their color. */
+    private val waiting = ArrayDeque<IndexedValue<AppDef>>()
+    /** Builds the cards in short slices: all at once, a slow phone stops responding for seconds. */
+    private val buildCards = object : Runnable {
+        override fun run() {
+            val until = SystemClock.uptimeMillis() + BUILD_SLICE_MS
+            do addNextCard() while (waiting.isNotEmpty() && SystemClock.uptimeMillis() < until)
+            if (waiting.isEmpty()) refresh() else ui.postDelayed(this, BUILD_PAUSE_MS)
+        }
+    }
+
     companion object {
+        /** Enough to fill a phone's screen. */
+        private const val FIRST_CARDS = 5
+        private const val BUILD_SLICE_MS = 30L
+        private const val BUILD_PAUSE_MS = 8L
         private const val CLEAR_TEXT =
             "Its settings, accounts and database are deleted and it starts like a fresh install."
         private const val SHA1_LENGTH = 40
@@ -72,6 +92,7 @@ class AppsActivity : MobileActivity() {
         val progress: LinearProgress,
         val storageRow: View?,
         val storage: TextView?,
+        val startsAfter: TextView,
         val setupRow: View,
         val install: UiButton,
         val open: UiButton,
@@ -79,7 +100,7 @@ class AppsActivity : MobileActivity() {
         val turnOn: UiButton,
         val update: UiButton,
         val manage: UiButton,
-        var installed: Boolean = false,
+        var stage: AppLibraryCore.Stage? = null,
         var updateVisualKey: String = "",
     )
 
@@ -114,7 +135,18 @@ class AppsActivity : MobileActivity() {
         }.view)
 
         page.addView(design.header("Library"))
-        val seg = design.segmented(listOf("All", "Installed", "Available"), 0) { filter = it; refresh() }
+        val prefs = getSharedPreferences("apps", MODE_PRIVATE)
+        filter = AppLibraryCore.Filter.of(prefs.getString("filter", null))
+        val filters = AppLibraryCore.Filter.values()
+        val labels = listOf(R.string.apps_filter_all, R.string.apps_filter_running, R.string.apps_filter_installed)
+        val seg = design.segmented(labels.map { getString(it) }, filter.ordinal) {
+            filter = filters[it]
+            prefs.edit().putString("filter", filter.key).apply()
+            shown = emptyList()
+            refresh()
+        }
+        // Each segment starts at its own label's width, so long translations fit a narrow phone.
+        for (i in 0 until seg.view.childCount) seg.view.getChildAt(i).layoutParams.width = -2
         page.addView(seg.view, design.lp(bottom = Space.MD))
         val search = SearchView(this).apply {
             isIconifiedByDefault = false
@@ -131,16 +163,31 @@ class AppsActivity : MobileActivity() {
         page.addView(search)
         noMatches = design.text(getString(R.string.apps_no_matches), TypeStyle.BodyMedium).apply { visibility = View.GONE }
         page.addView(noMatches)
-        emptyInstalled = design.state(Icon.Apps, "No apps installed yet", "Pick one from the library to get started. Installs run in the background.",
-            "Show all apps") { seg.select(0, notify = true) }
-        page.addView(emptyInstalled)
-        apps.catalog.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }).forEachIndexed { i, app -> page.addView(card(app, i)) }
+        val showAll = { seg.select(AppLibraryCore.Filter.ALL.ordinal, notify = true) }
+        emptyInstalled = design.state(Icon.Apps, getString(R.string.apps_empty_installed_title),
+            getString(R.string.apps_empty_installed_body), getString(R.string.apps_show_all), action = showAll)
+        emptyRunning = design.state(Icon.Apps, getString(R.string.apps_empty_running_title),
+            getString(R.string.apps_empty_running_body), getString(R.string.apps_show_all), action = showAll)
+        for (v in listOf(emptyInstalled, emptyRunning)) {
+            v.visibility = View.GONE
+            page.addView(v)
+        }
+        list = design.column()
+        page.addView(list)
+        val running = ServerService.supervisor?.daemons.orEmpty().associateBy { it.spec.name }
+        waiting += apps.catalog.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }).withIndex()
+            .sortedBy { (_, app) -> stageOf(app, apps.isInstalled(app), running) }
+        repeat(FIRST_CARDS) { addNextCard() }
+        ui.post(buildCards)
         if (savedInstanceState == null) design.enter(page)
     }
 
     override fun onResumeUnlocked() {
         applyPendingIfAllowed()
-        AppUpdates.maybeCheckAsync(this, force = false)
+        shown = emptyList()
+        // Its first step reads the package database, which is too slow for the main thread.
+        val app = applicationContext
+        Thread({ runCatching { AppUpdates.maybeCheckAsync(app, force = false) } }, "apps-update-check").start()
         ui.removeCallbacks(tick); ui.post(tick)
     }
 
@@ -152,6 +199,21 @@ class AppsActivity : MobileActivity() {
         ui.removeCallbacks(tick)
         super.onPause()
     }
+
+    override fun onDestroy() {
+        ui.removeCallbacks(buildCards)
+        super.onDestroy()
+    }
+
+    /** Hidden until the next [refresh] fills it in. */
+    private fun addNextCard() {
+        val (index, app) = waiting.removeFirstOrNull() ?: return
+        list.addView(card(app, index).apply { visibility = View.GONE })
+    }
+
+    private fun stageOf(app: AppDef, installed: Boolean, running: Map<String, Supervisor.Daemon>) =
+        AppLibraryCore.stage(installed, cfg.isDisabled(app.id),
+            SupervisorCore.aggregateAppState(app.serviceNames.map { running[it]?.state?.name?.lowercase() }))
 
     private fun card(app: AppDef, index: Int): View {
         val box = design.card(padding = Space.MD)
@@ -169,7 +231,7 @@ class AppsActivity : MobileActivity() {
         }, design.lp(design.dp(40), design.dp(40), end = Space.SM))
         val words = design.column()
         words.addView(design.text(app.name, TypeStyle.TitleMedium).apply { if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true })
-        words.addView(design.text("Port ${app.port} · ${app.size}", TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
+        words.addView(design.text(if (app.custom && app.port == 0) "" else if (app.custom) "Port ${app.port}" else "Port ${app.port} · ${app.size}", TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
         head.addView(words, design.lp(0, -2, 1f))
         val pill = design.pill()
         head.addView(pill.view, design.lp(-2, -2, start = Space.SM))
@@ -180,19 +242,28 @@ class AppsActivity : MobileActivity() {
             "filex" -> getString(R.string.apps_filex_description)
             "minecraft" -> getString(R.string.apps_minecraft_description)
             "n8n" -> getString(R.string.apps_n8n_description)
+            "node-red" -> getString(R.string.apps_node_red_description)
             "romm" -> getString(R.string.apps_romm_description)
             "fireshare" -> getString(R.string.apps_fireshare_description)
             "opentubex-sync" -> getString(R.string.apps_opentubex_sync_description)
-            else -> appDescription(app).substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }
+            "ytptube" -> getString(R.string.apps_ytptube_description)
+            "opencode" -> getString(R.string.apps_opencode_description)
+            "brightbean" -> getString(R.string.apps_brightbean_description)
+            "holyarrs" -> getString(R.string.apps_holyarrs_description)
+            else -> if (app.custom) app.description else appDescription(app).substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }
         }
-        box.addView(design.text(description, TypeStyle.BodyMedium, p.onSurfaceVariant),
+        if (description.isNotEmpty()) box.addView(design.text(description, TypeStyle.BodyMedium, p.onSurfaceVariant),
             design.lp(top = Space.SM))
+        if (app.custom) box.addView(design.text(getString(R.string.apps_custom_not_isolated), TypeStyle.BodySmall, p.onSurfaceVariant),
+            design.lp(top = Space.XS))
         ModuleResources.of(this, app.id)?.let { resources ->
             box.addView(design.text(resources.summary, TypeStyle.BodySmall, p.onSurfaceVariant).apply {
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
                 tooltipText = resources.summary
             }, design.lp(top = Space.XS))
         }
+        val startsAfter = design.text("", TypeStyle.BodySmall, p.onSurfaceVariant).apply { visibility = View.GONE }
+        box.addView(startsAfter, design.lp(top = Space.XS))
         val notice = design.text("", TypeStyle.BodySmall).apply {
             setPadding(design.dp(Space.MD), design.dp(Space.SM + 2), design.dp(Space.MD), design.dp(Space.SM + 2)); visibility = View.GONE
             setTextIsSelectable(true)
@@ -244,17 +315,30 @@ class AppsActivity : MobileActivity() {
             actions.addView(b, design.lp(0, -2, 1f, start = Space.XXS, end = Space.XXS))
         }
         box.addView(actions, design.lp(top = Space.SM))
-        cards += Card(app, box, pill, notice, progress, storageRow, storage, setupRow, install, open, setupLogin, turnOn, update, manage)
+        cards += Card(app, box, pill, notice, progress, storageRow, storage, startsAfter, setupRow, install, open, setupLogin, turnOn, update, manage)
         return box
     }
 
     private fun applyFilter() {
-        for (c in cards) {
-            val visible = AppLibraryCore.matches(c.app.name, c.app.id, query, c.installed, filter)
-            c.view.setVisibleIfChanged(visible)
+        val entries = cards.map { AppLibraryCore.Entry(it.app.id, it.app.name, it.stage ?: return) }
+        shown = AppLibraryCore.arrange(shown, entries, filter)
+        val byId = cards.associateBy { it.app.id }
+        // Only a card that is out of place is moved, so a refresh leaves focus and scroll alone.
+        shown.forEachIndexed { i, id ->
+            val view = byId.getValue(id).view
+            if (list.getChildAt(i) !== view) {
+                list.removeView(view)
+                list.addView(view, i)
+            }
         }
-        emptyInstalled.setVisibleIfChanged(query.isEmpty() && filter == 1 && cards.none { it.installed })
-        noMatches.setVisibleIfChanged(query.isNotEmpty() && cards.none { it.view.visibility == View.VISIBLE })
+        val onScreen = shown.toHashSet()
+        for (c in cards) {
+            c.view.setVisibleIfChanged(c.app.id in onScreen && AppLibraryCore.matches(c.app.name, c.app.id, query))
+        }
+        val nothing = waiting.isEmpty() && cards.none { it.view.visibility == View.VISIBLE }
+        emptyInstalled.setVisibleIfChanged(query.isEmpty() && filter == AppLibraryCore.Filter.INSTALLED && nothing)
+        emptyRunning.setVisibleIfChanged(query.isEmpty() && filter == AppLibraryCore.Filter.RUNNING && nothing)
+        noMatches.setVisibleIfChanged(query.isNotEmpty() && nothing)
     }
 
     private fun refresh() {
@@ -309,6 +393,10 @@ class AppsActivity : MobileActivity() {
             }
             c.setupRow.setVisibleIfChanged(SetupNoticeCore.visible(app.setupNotice, installed, apps.dataDir(app)))
             c.storageRow?.setVisibleIfChanged(installed)
+            val waitsFor = if (installed) (app.after + cfg.startAfter(app.id)).distinct().filter { it != app.id }
+                .mapNotNull { id -> apps.catalog.firstOrNull { it.id == id }?.name } else emptyList()
+            c.startsAfter.setTextIfChanged(if (waitsFor.isEmpty()) "" else getString(R.string.apps_starts_after, waitsFor.joinToString(", ")))
+            c.startsAfter.setVisibleIfChanged(waitsFor.isNotEmpty())
             c.storage?.setTextIfChanged("${storageLabel(app)}: " + (cfg.storageDir(app) ?: "inside the app"))
 
             val loginPending = installed && !off && d?.state == Supervisor.State.RUNNING &&
@@ -321,11 +409,11 @@ class AppsActivity : MobileActivity() {
             c.manage.setVisibleIfChanged(installed)
             if (installed) applyUpdateButton(c, app, upd, busy)
             for (b in listOf(c.install, c.setupLogin, c.turnOn, c.manage)) if (b.isEnabled == busy) b.isEnabled = !busy
-            c.installed = installed
+            c.stage = stageOf(app, installed, running)
         }
         applyFilter()
         val checkingSuffix = if (AppUpdates.checking) " · Checking for updates…" else ""
-        subtitle?.setTextIfChanged("$installedCount installed · ${cards.size} in the library$checkingSuffix")
+        subtitle?.setTextIfChanged("$installedCount installed · ${cards.size + waiting.size} in the library$checkingSuffix")
 
         if (!busy && eligible.isNotEmpty()) {
             updateAllBanner.set(
@@ -345,7 +433,11 @@ class AppsActivity : MobileActivity() {
         val last = Jobs.log.tail(1).firstOrNull()?.takeUnless { it.startsWith("──") }
         when {
             busy && title != null -> {
-                job.set(Tone.Primary, Icon.Download, "$title…", last ?: "Starting…")
+                // A download or package install that reports how far it is shows a determinate bar and
+                // "Downloading AdGuard Home · 12.4 MB / 31.0 MB"; anything else keeps the indeterminate bar and the last log line.
+                val progress = Jobs.progress
+                job.set(Tone.Primary, Icon.Download, "$title…", progress?.let(::progressText) ?: last ?: "Starting…")
+                jobProgress.fraction = progress?.fraction
                 jobProgress.setVisibleIfChanged(true)
                 job.view.setVisibleIfChanged(true)
             }
@@ -356,6 +448,25 @@ class AppsActivity : MobileActivity() {
             }
             else -> job.view.setVisibleIfChanged(false)
         }
+    }
+
+    /** "Downloading AdGuard Home · 12.4 MB / 31.0 MB", "Installing packages · 40%"; sizes follow the screen's language. */
+    private fun progressText(p: JobProgressCore.Progress): String {
+        val subject = p.subject
+        val label = when (p.phase) {
+            JobProgressCore.PHASE_PACKAGES_DOWNLOAD -> getString(R.string.job_progress_packages_download)
+            JobProgressCore.PHASE_PACKAGES_INSTALL -> getString(R.string.job_progress_packages_install)
+            JobProgressCore.PHASE_COPY -> if (subject != null) getString(R.string.job_progress_copy, subject) else getString(R.string.job_progress_copy_plain)
+            else -> if (subject != null) getString(R.string.job_progress_download, subject) else getString(R.string.job_progress_download_plain)
+        }
+        val detail = when {
+            p.unit == JobProgressCore.UNIT_BYTES -> {
+                val (done, total) = JobProgressCore.formatPair(p.done, p.total, resources.configuration.locales[0])
+                if (total != null) getString(R.string.job_progress_pair, done, total) else done
+            }
+            else -> p.percent?.let { getString(R.string.job_progress_percent, it) }
+        }
+        return if (detail == null) label else getString(R.string.job_progress_line, label, detail)
     }
 
     private fun setDisabled(app: AppDef, off: Boolean) {
@@ -421,10 +532,39 @@ class AppsActivity : MobileActivity() {
         refresh()
     }
 
+    /**
+     * The first apk update on a phone still on an older Alpine release moves it to this build's
+     * release and upgrades every package. Asks first (instead of the usual update question) and
+     * returns true when it did; [go] runs only after the user agrees.
+     */
+    private fun confirmAlpineMove(targets: List<AppDef>, go: () -> Unit): Boolean {
+        if (!AlpineBranchCore.confirmationRequired(alpine.migrationPending(), targets.map { it.update.kind }, false)) return false
+        val to = AlpineBranchCore.TARGET
+        val jumps = AlpineBranchCore.bigJumps(apps.installed().map { it.id }).map {
+            when (it) {
+                "jellyfin" -> getString(R.string.apps_alpine_move_jump_jellyfin)
+                "adguard" -> getString(R.string.apps_alpine_move_jump_adguard)
+                else -> getString(R.string.apps_alpine_move_jump_ffmpeg)
+            }
+        }
+        val message = buildString {
+            append(getString(R.string.apps_alpine_move_body, to))
+            if (jumps.isNotEmpty()) append("\n\n").append(getString(R.string.apps_alpine_move_heading)).append(jumps.joinToString("") { "\n• $it" })
+            append("\n\n").append(getString(R.string.apps_alpine_move_backup))
+        }
+        design.confirm(getString(R.string.apps_alpine_move_title, to), message, getString(R.string.apps_alpine_move_confirm, to)) { go() }
+        return true
+    }
+
     private fun confirmUpdateAll() {
         if (Jobs.running) return
         val eligible = AppUpdates.eligibleApps(this, apps, alpine)
         if (eligible.isEmpty()) return
+        if (confirmAlpineMove(eligible) {
+            ServerService.updateAll(this, eligible.map { it.id })
+            design.snackbar("Updating ${eligible.size} app${if (eligible.size == 1) "" else "s"}…")
+            refresh()
+        }) return
         design.confirm(
             "Update ${eligible.size} app${if (eligible.size == 1) "" else "s"}?",
             "Updates one by one: ${eligible.joinToString { it.name }}. Settings and data are kept; apps restart when done.",
@@ -437,10 +577,18 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun appDescription(app: AppDef): String =
-        if (app.id == "audiobookshelf") getString(R.string.module_audiobookshelf_description) else app.description
+        when (app.id) {
+            "navidrome" -> getString(R.string.module_navidrome_description)
+            "audiobookshelf" -> getString(R.string.module_audiobookshelf_description)
+            else -> app.description
+        }
 
     private fun storageLabel(app: AppDef): String? =
-        if (app.id == "audiobookshelf") getString(R.string.module_audiobookshelf_library) else app.storageLabel
+        when (app.id) {
+            "navidrome" -> getString(R.string.module_navidrome_library)
+            "audiobookshelf" -> getString(R.string.module_audiobookshelf_library)
+            else -> app.storageLabel
+        }
 
     private fun setupLoginSheet(app: AppDef) {
         val s = design.sheet(
@@ -548,6 +696,10 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun confirmUpdate(app: AppDef) {
+        if (confirmAlpineMove(listOf(app)) {
+            ServerService.update(this, app)
+            design.snackbar("Updating ${app.name}…")
+        }) return
         design.confirm("Update ${app.name}?", "Downloads the newest version. Its settings and data are kept; it restarts when the update is done.",
             "Update") {
             ServerService.update(this, app)
@@ -557,7 +709,7 @@ class AppsActivity : MobileActivity() {
 
     /** Less frequent and destructive actions for an installed app. */
     private fun manageSheet(app: AppDef) {
-        val s = design.sheet(app.name, "Port ${app.port} · ${app.size}")
+        val s = design.sheet(app.name, if (app.custom) (if (app.port > 0) "Port ${app.port}" else app.images["server"].orEmpty()) else "Port ${app.port} · ${app.size}")
         app.connection?.let { connection ->
             connection.password(alpine.root, apps.dataDir(app))?.let { password ->
                 s.body.addView(design.text(getString(R.string.apps_connection_details, app.port, connection.username, password), TypeStyle.BodyMedium).apply {
@@ -568,14 +720,20 @@ class AppsActivity : MobileActivity() {
         ModuleResources.of(this, app.id)?.let { resources ->
             s.body.addView(design.text(resources.summary, TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(bottom = Space.XS))
             val note = when (app.id) {
+                "navidrome" -> getString(R.string.module_navidrome_resources)
                 "audiobookshelf" -> getString(R.string.module_audiobookshelf_resources)
                 "mosquitto" -> getString(R.string.apps_mosquitto_resource_note)
                 "filex" -> getString(R.string.apps_filex_resource_note)
                 "minecraft" -> getString(R.string.apps_minecraft_resource_note)
                 "n8n" -> getString(R.string.apps_n8n_resource_note)
+                "node-red" -> getString(R.string.apps_node_red_resource_note)
                 "romm" -> getString(R.string.apps_romm_resource_note)
                 "fireshare" -> getString(R.string.apps_fireshare_resource_note)
                 "opentubex-sync" -> getString(R.string.apps_opentubex_sync_resource_note)
+                "ytptube" -> getString(R.string.apps_ytptube_resource_note)
+                "opencode" -> getString(R.string.apps_opencode_resource_note)
+                "brightbean" -> getString(R.string.apps_brightbean_resource_note)
+                "holyarrs" -> getString(R.string.apps_holyarrs_resource_note)
                 else -> resources.note
             }
             if (note.isNotBlank()) s.body.addView(design.text(note, TypeStyle.BodySmall, p.onSurfaceVariant),
@@ -1378,7 +1536,7 @@ class AppsActivity : MobileActivity() {
             } else {
                 pending = app to dir
                 design.snackbar("Allow file access so ${app.name} can use $dir", long = true)
-                Storage.requestAccess(this)
+                design.disclose(DisclosureCore.Kind.STORAGE) { Storage.requestAccess(this) }
             }
         }
     }
@@ -1397,7 +1555,7 @@ class AppsActivity : MobileActivity() {
         }
         cfg.setStorageDir(app, dir?.path)
         if (ServerService.running) ServerService.reconcile(this)
-        val sharing = apps.catalog.filter { it.storageKey == app.storageKey && it != app }.joinToString { it.name }
+        val sharing = apps.catalog.filter { it.storageKey == app.storageKey && it.id != app.id }.joinToString { it.name }
         design.snackbar("${app.name}${if (sharing.isEmpty()) "" else " and $sharing"} now use ${dir ?: "app storage"}. Existing files were not moved.", long = true)
     }
 
@@ -1460,6 +1618,7 @@ class AppsActivity : MobileActivity() {
 
     /** The app's notice (see [AppDef.noticePattern]) from its recent output, if any. */
     private fun notice(app: AppDef, d: Supervisor.Daemon): String {
+        apps.fileNotice(app, alpine.root)?.let { return it }
         val pattern = app.noticePattern ?: return ""
         val match = d.log.tail(400).asReversed().firstNotNullOfOrNull { pattern.find(it) } ?: return ""
         val captured = match.groupValues.getOrElse(1) { "" }

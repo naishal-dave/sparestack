@@ -1,6 +1,6 @@
 # Connecting AI assistants (MCP)
 
-**Video:** [Watch the setup on the SpareStack website](https://sparestack.naishaldave.com/guides/mcp/)
+**Video:** [Watch the setup on the SpareStack website](https://sparestack.seltiv.com/guides/mcp/)
 
 SpareStack has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so
 assistants such as Claude, Cursor and VS Code can check on the phone and, if you allow it,
@@ -19,12 +19,12 @@ It is off by default.
    `https://<name>.<your-tailnet>.ts.net/mcp`) or a Cloudflare Tunnel hostname that points at
    port 8800.
 
-From a script, with the dashboard password:
+From a script, with an admin API token (Settings → API tokens):
 
 ```sh
-curl -H "Authorization: Bearer $SPARESTACK_PASSWORD" -H "Content-Type: application/json" \
+curl -H "Authorization: Bearer $SPARESTACK_API_TOKEN" -H "Content-Type: application/json" \
      -H "X-SpareStack-Request: 1" -d '{"enabled":true}' http://192.168.1.20:8800/api/mcp/settings
-curl -H "Authorization: Bearer $SPARESTACK_PASSWORD" http://192.168.1.20:8800/api/mcp/token
+curl -H "Authorization: Bearer $SPARESTACK_API_TOKEN" http://192.168.1.20:8800/api/mcp/token
 ```
 
 ## Client setup

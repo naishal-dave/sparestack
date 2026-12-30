@@ -67,7 +67,7 @@ fn handle(s: &mut TcpStream, app: &Arc<App>) -> io::Result<()> {
     if method == "GET" {
         return match path{
         "/"=>{let page=include_str!("ui.html").replace("__TOKEN__",&app.token);let nonce=&app.token;write!(s,"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'\r\n\r\n{page}",page.len())},
-        "/api/status"=>json_reply(s,200,&app.status()),"/stream"=>stream(s,app),"/favicon.ico"=>reply(s,200,"image/svg+xml",include_bytes!("../../app/src/main/assets/favicon.svg")),_=>reply(s,404,"text/plain",b"Not found")};
+        "/api/status"=>json_reply(s,200,&app.status()),"/stream"=>stream(s,app),"/favicon.ico"=>reply(s,200,"image/svg+xml",b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='#b1f177'/><path d='M16 44V20h8v9h16v-9h8v24h-8v-9H24v9z' fill='#132015'/></svg>"),_=>reply(s,404,"text/plain",b"Not found")};
     }
     if method != "POST" {
         return reply(s, 405, "text/plain", b"Method not allowed");
@@ -116,9 +116,19 @@ fn handle(s: &mut TcpStream, app: &Arc<App>) -> io::Result<()> {
             }
             "/api/settings" => {
                 let mut c = lock(&app.config).clone();
-                c.allow_commands = value["allowCommands"]
-                    .as_bool()
-                    .ok_or_else(|| invalid("allowCommands must be boolean"))?;
+                let flag = |name: &str| match value.get(name) {
+                    None => Ok(None),
+                    Some(v) => v
+                        .as_bool()
+                        .map(Some)
+                        .ok_or_else(|| invalid(format!("{name} must be boolean"))),
+                };
+                let (allow, ask) = (flag("allowCommands")?, flag("askBeforeCommands")?);
+                if allow.is_none() && ask.is_none() {
+                    return Err(invalid("allowCommands or askBeforeCommands required"));
+                }
+                c.allow_commands = allow.unwrap_or(c.allow_commands);
+                c.ask_before_commands = ask.unwrap_or(c.ask_before_commands);
                 app.update_config(c)
             }
             "/api/control" => app.control_camera(&value),

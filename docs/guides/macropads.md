@@ -1,6 +1,6 @@
 # MacroPads and Desktop webcam
 
-**Video:** [Watch the setup on the SpareStack website](https://sparestack.naishaldave.com/guides/desktop/)
+**Video:** [Watch the setup on the SpareStack website](https://sparestack.seltiv.com/guides/desktop/)
 
 MacroPads turns your phone into a deck of custom buttons for your computers. Open
 **Tools → MacroPads** in SpareStack. The deck fills the screen, works in portrait or
@@ -13,7 +13,7 @@ dynamic colors and app lock.
    phone's dashboard port (8800 by default).
 2. In MacroPads, tap the computer icon, then **Pair a computer**.
 3. Install SpareStack Desktop from
-   [SpareStack releases](https://github.com/naishaldev/sparestack/releases).
+   [SpareStack releases](https://github.com/nshl-exe/sparestack/releases).
 4. Run the command shown on the phone, for example:
 
    ```sh

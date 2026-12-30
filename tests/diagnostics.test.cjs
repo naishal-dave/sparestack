@@ -7,14 +7,13 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8');
 const script = html.split('<script>')[1].split('</script>')[0];
-const englishLocale = script.match(/function moduleConnectionLocale\(\) \{[^}]+\}/)[0];
 const section = script.slice(script.indexOf('// ---- Diagnostics ---'), script.indexOf('// ---- IPCam and settings ---'));
 
 function load(language, fetchImpl) {
   const els = {}, copied = [], toasts = [], downloads = [], clicks = [];
   const element = () => ({textContent: '', lang: '', dir: ''});
   const ctx = vm.createContext({
-    $: sel => els[sel] ||= element(), navigator: {language}, apiBase: () => '/api/nodes/den/',
+    $: sel => els[sel] ||= element(), moduleConnectionLocale: () => language, apiBase: () => '/api/nodes/den/',
     fetch: fetchImpl, copyText: (text, what) => copied.push({text, what}), toast: (msg, bad) => toasts.push({msg, bad}),
     showLogin: () => toasts.push({login: true}),
     Blob: class { constructor(parts, opts) { this.parts = parts; this.type = opts.type; } },
@@ -22,7 +21,7 @@ function load(language, fetchImpl) {
     document: {body: {append() {}}, createElement: () => ({click() { clicks.push(this.download); }, remove() {}})},
     setTimeout: () => 0,
   });
-  vm.runInContext(englishLocale + '\n' + section, ctx);
+  vm.runInContext(section, ctx);
   return {ctx, els, copied, toasts, downloads, clicks};
 }
 const reply = (text, {status = 200, name = 'sparestack-diagnostics-20261210-120000.txt'} = {}) => async (url, opts) => ({
@@ -48,17 +47,33 @@ test('the Settings page has a Diagnostics card after App updates with copy and d
   assert.doesNotMatch(html, /onclick="diagnostics/);
 });
 
-test('the Diagnostics copy contains its English labels', () => {
-  const copy = vm.runInContext('diagnosticsCopy', load('en', reply('')).ctx);
-  assert.deepEqual(Object.keys(copy), ['en']);
-  assert.equal(copy.en.title, 'Diagnostics');
+test('the Diagnostics copy exists in English, Portuguese, Arabic and Russian with the same keys', () => {
+  const {ctx} = load('en', reply(''));
+  const copy = vm.runInContext('diagnosticsCopy', ctx);
+  assert.deepEqual(Object.keys(copy).sort(), ['ar', 'de', 'en', 'pt-BR', 'ru']);
+  const keys = Object.keys(copy.en).sort();
+  for (const locale of ['pt-BR', 'ar', 'ru', 'de']) {
+    assert.deepEqual(Object.keys(copy[locale]).sort(), keys, locale);
+    for (const k of keys) assert.ok(copy[locale][k] && copy[locale][k] !== copy.en[k], `${locale}.${k}`);
+  }
 });
 
-test('Diagnostics stays English in a non-English browser', () => {
-  const card = load('ar', reply(''));
-  assert.equal(card.els['#diagTitle'].textContent, 'Diagnostics');
-  assert.equal(card.els['#diagHint'].dir, 'ltr');
-  assert.equal(card.els['#diagHint'].lang, 'en');
+test('the card is drawn in the browser language, right to left for Arabic', () => {
+  const pt = load('pt-BR', reply(''));
+  assert.equal(pt.els['#diagTitle'].textContent, 'Diagnóstico');
+  assert.equal(pt.els['#diagCopyBtn'].textContent, 'Copiar relatório');
+  assert.equal(pt.els['#logDiagBtn'].textContent, 'Copiar diagnóstico');
+  assert.equal(pt.els['#diagHint'].dir, 'ltr');
+  const ar = load('ar', reply(''));
+  assert.equal(ar.els['#diagTitle'].textContent, 'التشخيص');
+  assert.equal(ar.els['#diagHint'].dir, 'rtl');
+  assert.equal(ar.els['#diagHint'].lang, 'ar');
+  const ru = load('ru', reply(''));
+  assert.equal(ru.els['#diagTitle'].textContent, 'Диагностика');
+  assert.equal(ru.els['#diagHint'].dir, 'ltr');
+  assert.equal(ru.els['#diagHint'].lang, 'ru');
+  const en = load('fr', reply(''));
+  assert.equal(en.els['#diagDownloadBtn'].textContent, 'Download');
 });
 
 test('Copy report fetches the selected phone\'s report and copies it', async () => {
@@ -75,7 +90,7 @@ test('Download saves the report under the file name the phone sends', async () =
   assert.deepEqual(d.clicks, ['sparestack-diagnostics-20261210-130000.txt']);
   assert.equal(d.downloads[0].parts[0], 'REPORT');
   assert.match(d.downloads[0].type, /^text\/plain/);
-  assert.deepEqual(d.toasts, [{msg: 'Report downloaded', bad: undefined}]);
+  assert.deepEqual(d.toasts, [{msg: 'Relatório baixado', bad: undefined}]);
 });
 
 test('a failed report shows the error and a logged-out session goes back to the login', async () => {

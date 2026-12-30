@@ -5,8 +5,10 @@
       "slug": "getting-started",
       "title": "Set up SpareStack on an old phone",
       "summary": "Install the APK, start the server, and open the dashboard from your computer.",
+      "video": "guide-getting-started.mp4",
+      "poster": "guide-getting-started.webp",
       "kind": "phone",
-      "source": "written",
+      "source": "emulator",
       "doc": "README.md#getting-started"
     },
     {
@@ -33,8 +35,10 @@
       "slug": "media-automation",
       "title": "Automate movies and TV with Radarr, Sonarr and Jellyseerr",
       "summary": "Install the media apps, request a movie in Jellyseerr, and watch it reach Radarr, qBittorrent and Jellyfin.",
+      "video": "guide-media-automation.webm",
+      "poster": "guide-media-automation.webp",
       "kind": "dashboard",
-      "source": "written",
+      "source": "emulator",
       "doc": "docs/guides/media-automation.md"
     },
     {
@@ -55,14 +59,19 @@
       "poster": "guide-customize.webp",
       "kind": "dashboard",
       "source": "mock",
-      "doc": null
+      "doc": null,
+      "extraVideos": [
+        "guide-customize-themes.webm"
+      ]
     },
     {
       "slug": "alpine-packages",
       "title": "Install other Linux software with apk",
       "summary": "Open the terminal, choose Alpine Linux and install packages such as git, Python or ffmpeg.",
+      "video": "dashboard-alpine-packages.webm",
+      "poster": "dashboard-alpine-packages.webp",
       "kind": "dashboard",
-      "source": "written",
+      "source": "existing",
       "doc": null
     },
     {

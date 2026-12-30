@@ -29,6 +29,8 @@ class DiagnosticsCoreTest {
 
     @Test
     fun masksHeadersAndBearer() {
+        val token = "hdt_" + "Ab3-_".repeat(9)
+        assertEquals("used ***", redact("used $token"))
         assertEquals("Authorization: ***", redact("Authorization: Bearer abc.def.ghi"))
         assertEquals("authorization=***", redact("authorization=Basic dXNlcjpwYXNz"))
         assertEquals("Cookie: ***", redact("Cookie: sparestack_session=abc; other=def"))
@@ -138,6 +140,7 @@ class DiagnosticsCoreTest {
         services: List<DiagnosticsCore.Service> = emptyList(),
         job: DiagnosticsCore.Job? = null,
         solver: List<String> = emptyList(),
+        root: List<String> = emptyList(),
     ) = DiagnosticsCore.Report(
         generatedAt = "2026-12-10T12:00:00Z", appVersion = "1.10.0", versionCode = 11000, androidRelease = "14", sdk = 34,
         deviceModel = "Google Pixel 6", abi = "arm64-v8a", serverRunning = true, uptimeS = 93784,
@@ -146,6 +149,7 @@ class DiagnosticsCoreTest {
         services = services, job = job,
         modules = listOf(DiagnosticsCore.Module("jellyfin", "running", "current"), DiagnosticsCore.Module("aria2", "backoff", null)),
         solverLog = solver,
+        rootLog = root,
     )
 
     @Test
@@ -272,5 +276,23 @@ class DiagnosticsCoreTest {
         assertEquals("1d 2h 3m", DiagnosticsCore.duration(93784))
         assertEquals("sparestack-diagnostics-20261210-134501.txt", DiagnosticsCore.fileName("20261210-134501"))
         assertEquals("sparestack-diagnostics-ab.txt", DiagnosticsCore.fileName("a/../b\"\n"))
+    }
+
+    @Test
+    fun redactAllMasksLoginsPrintedByLaunchersBeforeMcpTrimsTheTail() {
+        val log = listOf(
+            "-----BEGIN OPENSSH PRIVATE KEY-----", "b3BlbnNzaC1rZXk", "-----END OPENSSH PRIVATE KEY-----",
+            "AdGuard Home login: admin / Xk29fjs02kd",
+            "Web UI login: admin / Ab3dEf9",
+            "RPC secret: 0123456789abcdef",
+            "Mail admin login: admin / s3cr3t",
+            "listening on :3000",
+        )
+        // Same shape as the get_service_logs tool: redact the whole log, then keep the last n lines.
+        val out = DiagnosticsCore.redactAll(log).takeLast(6).joinToString("\n")
+        for (leak in listOf("Xk29fjs02kd", "Ab3dEf9", "0123456789abcdef", "s3cr3t", "b3BlbnNzaC1rZXk")) assertFalse("leaked $leak in: $out", out.contains(leak))
+        assertTrue(out.contains("AdGuard Home login: admin / ***"))
+        assertTrue(out.contains("listening on :3000"))
+        assertEquals(listOf("***", "***", "AdGuard Home login: admin / ***"), DiagnosticsCore.redactAll(log).subList(1, 4))
     }
 }

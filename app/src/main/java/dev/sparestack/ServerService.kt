@@ -37,6 +37,11 @@ class ServerService : Service() {
         private const val ACTION_DEPLOY = "dev.sparestack.DEPLOY"
         private const val ACTION_UNDEPLOY = "dev.sparestack.UNDEPLOY"
         private const val ACTION_MINECRAFT_VERSION = "dev.sparestack.MINECRAFT_VERSION"
+        private const val ACTION_BACKUP = "dev.sparestack.BACKUP"
+        private const val ACTION_RESTORE_BACKUP = "dev.sparestack.RESTORE_BACKUP"
+        private const val EXTRA_FILE = "file"
+        private const val EXTRA_SCHEDULED = "scheduled"
+        private const val BACKUP_CHECK_SECONDS = 30L
         private const val EXTRA_APP = "app"
         private const val EXTRA_APPS = "apps"
         private const val EXTRA_SERVICES = "services"
@@ -110,6 +115,21 @@ class ServerService : Service() {
             ctx.startForegroundService(
                 Intent(ctx, ServerService::class.java).setAction(ACTION_UPDATE_ALL)
                     .putStringArrayListExtra(EXTRA_APPS, ArrayList(ids))
+            )
+        }
+
+        /** Backs up modules [ids] now, as one job queued behind any install or update running. */
+        fun backup(ctx: Context, ids: List<String>, scheduled: Boolean) {
+            ctx.startForegroundService(
+                Intent(ctx, ServerService::class.java).setAction(ACTION_BACKUP)
+                    .putStringArrayListExtra(EXTRA_APPS, ArrayList(ids)).putExtra(EXTRA_SCHEDULED, scheduled)
+            )
+        }
+
+        /** Restores module [id] from its backup file [file] (a name in its backup folder), as a job. */
+        fun restoreBackup(ctx: Context, id: String, file: String) {
+            ctx.startForegroundService(
+                Intent(ctx, ServerService::class.java).setAction(ACTION_RESTORE_BACKUP).putExtra(EXTRA_APP, id).putExtra(EXTRA_FILE, file)
             )
         }
 
@@ -234,6 +254,10 @@ class ServerService : Service() {
         scheduler.scheduleWithFixedDelay({ runCatching { DeployOps(this, Paths(this)).refreshBalancer() } }, 1, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Home-screen widgets, if any are placed. A failure must not cancel the schedule.
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
+        // Scheduled module backups: only queues the job; it runs behind installs and updates. Stops with the server.
+        scheduler.scheduleWithFixedDelay(::checkBackups, 45, BACKUP_CHECK_SECONDS, TimeUnit.SECONDS)
+        // Opt-in automatic updates (both off by default); stops with the service like the other schedules.
+        scheduler.scheduleWithFixedDelay(::autoUpdateTick, 90, 60, TimeUnit.SECONDS)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -267,6 +291,16 @@ class ServerService : Service() {
                 val id = intent.getStringExtra(EXTRA_DEPLOY)
                 val deploy = intent.action == ACTION_DEPLOY
                 installer.execute { runDeployJob(id, deploy) }
+            }
+            ACTION_BACKUP -> {
+                val ids = intent.getStringArrayListExtra(EXTRA_APPS).orEmpty()
+                val scheduled = intent.getBooleanExtra(EXTRA_SCHEDULED, false)
+                installer.execute { runBackupJob(ids, scheduled) }
+            }
+            ACTION_RESTORE_BACKUP -> {
+                val id = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
+                val file = intent.getStringExtra(EXTRA_FILE) ?: return START_STICKY
+                installer.execute { runRestoreJob(id, file) }
             }
             ACTION_MINECRAFT_VERSION -> {
                 val version = intent.getStringExtra(EXTRA_VERSION) ?: return START_STICKY
@@ -307,17 +341,51 @@ class ServerService : Service() {
     private fun startSupervisor() {
         val paths = Paths(this).also { it.ensure() }
         val alpine = Alpine(this, paths)
+        val cfg = Config(this)
+        // Before anything talks to or starts a daemon: an orphaned one still holds its ports, locks and sockets.
+        Leftovers.sweepOnce(this, paths) { Services.enabled(this, paths, cfg) }
         refreshAlpine(paths, alpine)
         alpine.refreshShellRc()
-        val cfg = Config(this)
         val gated = syncDomainsAndGate(paths, alpine, cfg)
-        val next = Supervisor(paths, Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()))
+        val next = Supervisor(
+            paths, Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()),
+            rootSignal = RootChroot.stopHook(this), onExit = RootChroot.exitHook(this),
+            beforeStart = RootChroot.handbackHook(this),
+            startWaits = Services.startWaits(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()),
+        )
         if (stopping) return
         ownedSupervisor = next
         supervisor = next
         next.start()
+        // Root features (opt-in) re-apply themselves in the background; nothing runs su while they're off.
+        Root.get(this).refresh()
         // tailscaled keeps its own state, but settings changed while it was off still need applying.
         if (cfg.tailscaleEnabled) Thread({ runCatching { Tailscale(paths, cfg).apply() } }, "tailscale-up").apply { isDaemon = true; start() }
+    }
+
+    /** Forgets [app]'s saved Tailscale Serve/Funnel route; returns whether there was one. */
+    private fun removeTailscaleRoute(app: AppDef): Boolean {
+        val cfg = Config(this)
+        val savedRoutes = TailscaleServeCore.parseRoutes(cfg.tailscaleAppRoutes)
+        if (savedRoutes.none { it.app == app.id }) return false
+        cfg.tailscaleAppRoutes = TailscaleServeCore.routesJson(savedRoutes.filter { it.app != app.id })
+        return true
+    }
+
+    private fun applyTailscaleAsync(paths: Paths) {
+        val cfg = Config(this)
+        if (cfg.tailscaleEnabled) Thread({ runCatching { Tailscale(paths, cfg).apply() } }, "tailscale-up").apply { isDaemon = true; start() }
+    }
+
+    /**
+     * Clearing an app with a first-run login resets it to "no admin yet", so its Tailscale route
+     * must go too: otherwise the first visitor on the tailnet or internet could claim the admin.
+     */
+    private fun dropTailscaleRoute(app: AppDef, paths: Paths) {
+        if (removeTailscaleRoute(app)) {
+            Jobs.line("Removed the Tailscale route for ${app.name}; publish it again after creating its login")
+            applyTailscaleAsync(paths)
+        }
     }
 
     private fun refreshAlpine(paths: Paths, alpine: Alpine) {
@@ -391,7 +459,8 @@ class ServerService : Service() {
         val cfg = Config(this)
         val gated = syncDomainsAndGate(paths, alpine, cfg)
         val desired = Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot())
-        val plan = sv.reconcile(desired, forceRestart)
+        val plan = sv.reconcile(desired, forceRestart, Services.startWaits(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()))
+        Root.get(this).refresh()
         if (cfg.tailscaleEnabled && plan.toStart.any { it.name == "tailscaled" }) {
             Thread({ runCatching { Tailscale(paths, cfg).apply() } }, "tailscale-up").apply { isDaemon = true; start() }
         }
@@ -434,24 +503,84 @@ class ServerService : Service() {
         return error
     }
 
-    /** Redeploys auto-deploy apps whose branch has new commits. */
-    private fun checkAutoDeploys() {
-        if (Jobs.running) return
+    /** True from starting the module update check for a due window until its result is used (scheduler thread only). */
+    private var autoModulesChecking = false
+
+    /** Once a minute: the daily automatic app update, then the automatic module update window. Failures are logged, never thrown. */
+    private fun autoUpdateTick() {
+        runCatching { Updater.autoUpdateTick(this)?.let(Jobs::line) }
+            .onFailure { Jobs.line("App auto-update: ${it.message ?: it.javaClass.simpleName}") }
+        runCatching { autoUpdateModules() }
+            .onFailure { autoModulesChecking = false; Jobs.line("Module auto-update: ${it.message ?: it.javaClass.simpleName}") }
+    }
+
+    /**
+     * "Update modules automatically": inside the user's window, once per day, run the normal update
+     * check and, if installed modules are outdated, the same "Update all" job the dashboard starts
+     * ([updateAll], so it runs on [installer] with [Jobs] and the restart grouping of
+     * [SupervisorCore.updateRestartGroup]). It waits while a job runs or the server is stopped.
+     */
+    private fun autoUpdateModules() {
+        val cfg = Config(this)
+        val day = AutoUpdateCore.dueDay(java.time.ZonedDateTime.now(), cfg.modulesAutoUpdate, cfg.modulesAutoLastDay)
+        if (day == null) { autoModulesChecking = false; return }
+        if (!running || Jobs.running) return
+        if (!autoModulesChecking) {
+            AppUpdates.maybeCheckAsync(this, force = true)
+            autoModulesChecking = true
+        }
+        if (AppUpdates.checking) return
+        autoModulesChecking = false
+        cfg.modulesAutoLastDay = day.toString()
         val paths = Paths(this)
         val alpine = Alpine(this, paths)
-        if (!alpine.installed) return
-        val deploys = Deploys(this, paths)
-        for (d in deploys.all().filter { it.autoDeploy }) {
-            val head = StringBuilder()
-            val rc = try {
-                alpine.run(deploys.remoteHeadScript(), { head.append(it.trim()) }, deploys.buildEnv(d))
-            } catch (_: Exception) {
-                continue
+        val eligible = AppUpdates.eligibleApps(this, Apps(this, paths), alpine)
+        val ids = AppUpdatesCore.selectUpdateAllIds(
+            AutoUpdateCore.idsToUpdate(eligible.map { it.id to it.update.kind }, alpine.migrationPending()), null,
+        )
+        if (eligible.size > ids.size) Jobs.line("Module auto-update: skipped Alpine package updates until you confirm the Alpine upgrade in the dashboard")
+        if (ids.isEmpty()) {
+            Jobs.line("Module auto-update: checked, nothing to update")
+        } else {
+            Jobs.line("Module auto-update: updating ${ids.size} module${if (ids.size == 1) "" else "s"}")
+            updateAll(this, ids)
+        }
+    }
+
+    /** Last reason an auto-deploy check failed per deployment, so a persistent failure is logged once. */
+    private val autoDeployFailures = HashMap<String, String>()
+
+    /** Redeploys auto-deploy apps whose branch has new commits. Never throws, so the schedule keeps running. */
+    private fun checkAutoDeploys() {
+        try {
+            if (Jobs.running) return
+            val paths = Paths(this)
+            val alpine = Alpine(this, paths)
+            if (!alpine.installed) return
+            val deploys = Deploys(this, paths)
+            val auto = deploys.all().filter { it.autoDeploy }
+            autoDeployFailures.keys.retainAll(auto.map { it.id }.toSet())
+            // The phone's DNS servers change with the network (Wi-Fi switch); a stale resolv.conf made every check fail.
+            if (auto.isNotEmpty()) runCatching { alpine.prepareRootfs(alpine.root) }
+            for (d in auto) {
+                val result = try {
+                    val lines = ArrayList<String>()
+                    val rc = alpine.run(deploys.remoteHeadScript(), { lines.add(it) }, deploys.buildEnv(d))
+                    GitDeploy.poll(rc, lines, d.branch, deploys.state(d, alpine).commit)
+                } catch (e: Exception) {
+                    GitDeploy.Poll.Failed(e.message ?: e.toString())
+                }
+                if (result is GitDeploy.Poll.Failed) {
+                    if (autoDeployFailures.put(d.id, result.reason) != result.reason) {
+                        Jobs.line("Auto-deploy check for ${d.name} failed: ${result.reason}")
+                    }
+                } else {
+                    autoDeployFailures.remove(d.id)
+                    if (result is GitDeploy.Poll.Redeploy) installer.execute { runDeployJob(d.id, true) }
+                }
             }
-            val current = deploys.state(d, alpine).commit
-            if (rc == 0 && head.length == 40 && head.toString() != current) {
-                installer.execute { runDeployJob(d.id, true) }
-            }
+        } catch (e: Exception) {
+            Jobs.line("Auto-deploy check failed: ${e.message ?: e}")
         }
     }
 
@@ -467,7 +596,8 @@ class ServerService : Service() {
                 ACTION_CLEAR -> "Clearing data of "
                 ACTION_UPDATE -> "Updating "
                 else -> "Removing "
-            } + app.name
+            } + app.name,
+            app.name,
         )
         var restartServices: Set<String> = app.serviceNames.toSet()
         val error = try {
@@ -476,9 +606,9 @@ class ServerService : Service() {
                 withAppStopped(app) {
                     wipe(app, apps, alpine, deleteLibrary)
                     // Recreates the default settings the install script writes.
-                    val rc = alpine.run(app.install, Jobs::line)
+                    val rc = alpine.run(app.install, Jobs::line, progress = true)
                     if (rc == 0) null else "install script exited with $rc"
-                }
+                }.also { if (app.authSetup != null) dropTailscaleRoute(app, paths) }
             } else if (action == ACTION_UPDATE) {
                 if (!apps.isInstalled(app)) throw java.io.IOException("${app.name} isn't installed")
                 // Single-app apk upgrades upgrade every apk package on disk and refresh global update
@@ -496,7 +626,7 @@ class ServerService : Service() {
                     alpine.ensure(Jobs::line)
                     if (apkUpgrade) {
                         Jobs.line("Upgrading Alpine packages")
-                        val rc = alpine.run("apk update && apk upgrade --no-cache", Jobs::line)
+                        val rc = alpine.upgradePackages(Jobs::line)
                         if (rc != 0) throw java.io.IOException("apk upgrade exited with $rc")
                     }
                     installApp(app, apps, alpine, paths)
@@ -506,16 +636,9 @@ class ServerService : Service() {
             } else {
                 // Stop it before deleting its files.
                 apps.markInstalled(app, false)
-                val cfg = Config(this)
-                val savedRoutes = TailscaleServeCore.parseRoutes(cfg.tailscaleAppRoutes)
-                val routeRemoved = savedRoutes.any { it.app == app.id }
-                if (routeRemoved) {
-                    cfg.tailscaleAppRoutes = TailscaleServeCore.routesJson(savedRoutes.filter { it.app != app.id })
-                }
+                val routeRemoved = removeTailscaleRoute(app)
                 reconcileSync()
-                if (routeRemoved && cfg.tailscaleEnabled) {
-                    Thread({ runCatching { Tailscale(paths, cfg).apply() } }, "tailscale-up").apply { isDaemon = true; start() }
-                }
+                if (routeRemoved) applyTailscaleAsync(paths)
                 val rc = alpine.run(app.uninstall, Jobs::line)
                 // Images are just programs; the app's data lives in appdata/ and is kept.
                 for (key in app.images.keys) alpine.removeGuestHost(apps.imageDir(app, key))
@@ -552,6 +675,44 @@ class ServerService : Service() {
     ): T = PausedApps.during(appIds) {
         removeDaemonsSync(serviceNames)
         block()
+    }
+
+    /** Queues the scheduled backups that are due; each slot is marked handled first, so it runs once. */
+    private fun checkBackups() {
+        if (stopping) return
+        val due = runCatching { Backups(this).due() }.getOrDefault(emptyList())
+        if (due.isNotEmpty()) try { installer.execute { runBackupJob(due, true) } } catch (_: java.util.concurrent.RejectedExecutionException) {}
+    }
+
+    /** Backs up [ids]; each module's own services are stopped only while its archive is written, and always started again. */
+    private fun runBackupJob(ids: List<String>, scheduled: Boolean) {
+        Backups(this).run(ids, scheduled, pauseOnly())
+    }
+
+    /** Runs a block with only that module's services stopped, and starts them again however it ends; a module turned off stays off. */
+    private fun pauseOnly(): (AppDef, () -> Unit) -> Unit {
+        val cfg = Config(this)
+        return { app, block ->
+            if (cfg.isDisabled(app.id)) block()
+            else try {
+                withAppStopped(app, block)
+            } finally {
+                runCatching { reconcileSync() }.onFailure { Jobs.line("Couldn't restart ${app.name}: ${it.message ?: it.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    private fun runRestoreJob(id: String, file: String) {
+        val cfg = Config(this)
+        Backups(this).restore(id, file, pauseOnly(),
+            install = { app ->
+                val paths = Paths(this)
+                installApp(app, Apps(this, paths), Alpine(this, paths), paths)?.let { throw java.io.IOException(it) }
+                // Off while the data is put in place, so it never starts on a fresh install's defaults.
+                cfg.setDisabled(app.id, true)
+                reconcileSync()
+            },
+            enable = { app -> cfg.setDisabled(app.id, false); reconcileSync() })
     }
 
     private fun runMinecraftVersionJob(version: String) {
@@ -606,14 +767,14 @@ class ServerService : Service() {
                     Jobs.line("Upgrading Alpine packages")
                     try {
                         alpine.ensure(Jobs::line)
-                        val rc = alpine.run("apk update && apk upgrade --no-cache", Jobs::line)
+                        val rc = alpine.upgradePackages(Jobs::line)
                         if (rc != 0) apkUpgradeError = "apk upgrade exited with $rc"
                     } catch (e: Exception) {
                         apkUpgradeError = e.message ?: e.toString()
                     }
                 }
                 targets.forEachIndexed { index, app ->
-                    Jobs.step("Updating (${index + 1}/${targets.size}): ${app.name}")
+                    Jobs.step("Updating (${index + 1}/${targets.size}): ${app.name}", app.name)
                     val err = if (app.update.kind == "apk" && apkUpgradeError != null) {
                         Jobs.line("Skipped ${app.name}: $apkUpgradeError")
                         apkUpgradeError
@@ -648,29 +809,59 @@ class ServerService : Service() {
 
     /** Pulls [app]'s images and runs its install script; returns an error, or null. */
     private fun installApp(app: AppDef, apps: Apps, alpine: Alpine, paths: Paths): String? {
+        // A user's tag can move, and an image left by a failed install may predate a digest pin.
+        val checkRemoteDigest = app.update.kind == "oci-remote"
         val arch = Oci.archFor(paths.libDir)
         if (app.arches.isNotEmpty() && arch !in app.arches) {
             throw java.io.IOException("${app.name} isn't available for this phone's CPU ($arch)")
         }
         alpine.ensure(Jobs::line)
+        val auth = if (app.custom) CustomApps(this).registryAuth(app.id) else null
         for ((key, ref) in app.images) {
             val dir = apps.imageDir(app, key)
-            if (Oci.isUpToDate(dir, ref)) {
+            val oci = Oci(arch, zstd = { input -> alpineZstdStream(alpine, input) }, auth = auth)
+            val upToDate = Oci.isUpToDate(dir, ref) && (!checkRemoteDigest || run {
+                val installedDigest = Oci.installedDigest(dir)
+                installedDigest != null && oci.resolveDigest(ref) == installedDigest
+            })
+            if (upToDate) {
                 Jobs.line("$ref already up to date")
             } else {
-                Oci(arch, zstd = { input -> alpineZstdStream(alpine, input) }).pull(ref, dir, Jobs::line)
+                Jobs.clearProgress()
+                try {
+                    oci.pull(ref, dir, Jobs::line) { done, total -> Jobs.reportBytes(done, total) }
+                } finally {
+                    // Gone already on success; after a failure don't leave half an image filling the phone.
+                    alpine.removeGuestHost(File(dir.path + ".partial"))
+                }
+                Jobs.clearProgress()
             }
             alpine.prepareRootfs(dir)
+            if (app.custom) checkCustomImage(app, dir)?.let { return it }
         }
-        val rc = alpine.run(app.install, Jobs::line)
+        val rc = alpine.run(app.install, Jobs::line, progress = true)
         if (rc == 0) apps.markInstalled(app, true)
         return if (rc == 0) null else "install script exited with $rc"
+    }
+
+    /** Why a custom container's image cannot be started, or null; also notes variables that had to be dropped. */
+    private fun checkCustomImage(app: AppDef, rootfs: File): String? {
+        val svc = app.services.single()
+        val image = ImageConfig.read(rootfs)
+        val argv = CustomAppsCore.resolveArgv(image?.entrypoint.orEmpty(), image?.cmd.orEmpty(), svc.run, svc.args)
+        if (CustomAppsCore.safeArgv(argv) != argv) return "The image has no usable start command; set one under Advanced"
+        if (RootfsCore.envBinary(rootfs) == null) {
+            val env = image?.env.orEmpty() + svc.env
+            val dropped = env.keys - RootfsCore.hostSafeEnv(env).keys
+            if (dropped.isNotEmpty()) Jobs.line("Not passed to this image (it has no env program): ${dropped.joinToString()}")
+        }
+        return null
     }
 
     /** Streams a zstd-compressed layer through Alpine's `zstd -dc` without closing [input]. */
     private fun alpineZstdStream(alpine: Alpine, input: InputStream): InputStream {
         if (!File(alpine.root, "usr/bin/zstd").exists()) {
-            val rc = alpine.run("apk add --no-cache zstd", Jobs::line)
+            val rc = alpine.run("apk add --no-cache zstd", Jobs::line, progress = true)
             if (rc != 0) throw IOException("apk add zstd exited with $rc")
         }
         val pb = ProcessBuilder(alpine.command(listOf("/usr/bin/zstd", "-dc")))
@@ -737,7 +928,7 @@ class ServerService : Service() {
         val cfg = Config(this)
         val cluster = Cluster.instance
         val src = cluster?.state?.peer(from)
-        Jobs.begin("Moving ${app.name} from ${src?.name ?: "another phone"}")
+        Jobs.begin("Moving ${app.name} from ${src?.name ?: "another phone"}", app.name)
         var stoppedThere = false
         val error = try {
             if (cluster == null || src == null) throw java.io.IOException("That phone left the cluster")
@@ -798,7 +989,8 @@ class ServerService : Service() {
                     for (p in app.data) alpine.removeGuest(p)
                     val lib = apps.libraryDir(app, cfg, alpine)?.canonicalFile
                     apps.dataDir(app).listFiles().orEmpty().filter { lib == null || it.canonicalFile != lib }.forEach(alpine::removeGuestHost)
-                    AppArchive.read(roots, res.body) { done ->
+                    AppArchive.read(roots, res.body, foldersOnly = true) { done ->
+                        Jobs.reportBytes(done, total.takeIf { it > 0 }, JobProgressCore.PHASE_COPY)
                         if (done - shown >= maxOf(total / 20, 32L shl 20)) { shown = done; Jobs.line("  ${mb(done)} of ${mb(total)}") }
                     }
                     break
@@ -890,6 +1082,7 @@ class ServerService : Service() {
     private fun shutdown() {
         val owned = ownedSupervisor ?: return
         try {
+            Root.get(this).stop()
             owned.stop()
         } finally {
             ownedSupervisor = null

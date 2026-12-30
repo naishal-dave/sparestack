@@ -243,23 +243,7 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
         val fetch = if (d.source == "upload") """
             |cd "${'$'}dir"
             |echo "upload ${'$'}REV"
-            """.trimMargin() else """
-            |command -v git >/dev/null || apk add --no-cache git ca-certificates
-            |# proot can only fake hard links, which git uses for new objects by default.
-            |git config --global core.createObject rename
-            |if [ -d "${'$'}dir/.git" ]; then
-            |  cd "${'$'}dir"
-            |  git remote set-url origin "${'$'}REPO"
-            |  git fetch --depth 1 origin "${'$'}BRANCH"
-            |  git reset --hard FETCH_HEAD
-            |  git clean -fdx -e node_modules -e .venv
-            |else
-            |  rm -rf "${'$'}dir"
-            |  git clone --depth 1 --branch "${'$'}BRANCH" "${'$'}REPO" "${'$'}dir"
-            |  cd "${'$'}dir"
-            |fi
-            |echo "commit ${'$'}(git rev-parse --short HEAD): ${'$'}(git log -1 --format=%s)"
-            """.trimMargin()
+            """.trimMargin() else GitDeploy.fetchScript(d.id)
         val commit = if (d.source == "upload") "echo \"${'$'}REV\"" else "git rev-parse HEAD"
         return listOf(
             """
@@ -291,7 +275,7 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
     )
 
     /** Shell script that prints the branch's latest commit, for auto-deploy. */
-    fun remoteHeadScript() = """git ls-remote "${'$'}REPO" "refs/heads/${'$'}BRANCH" | cut -f1"""
+    fun remoteHeadScript() = """git ls-remote "${'$'}REPO" "refs/heads/${'$'}BRANCH" """.trimEnd()
 
     /** How the supervisor runs [d] once built, or null if it hasn't been built yet. */
     fun spec(d: Deploy, alpine: Alpine): Spec? {
@@ -323,7 +307,7 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
     )
 
     fun removeFiles(d: Deploy, alpine: Alpine) {
-        alpine.removeGuest("srv/${d.id}", "srv/.sparestack/${d.id}.upload")
+        alpine.removeGuest("srv/${d.id}", "srv/.sparestack/${d.id}.upload", "srv/.sparestack/${d.id}.git")
         File(alpine.root, "srv/.sparestack").listFiles { f -> f.name.startsWith("${d.id}.") }?.forEach { it.delete() }
         dataDir(d.id).deleteRecursively()
     }
@@ -365,6 +349,8 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
         private val EDITABLE = listOf("branch", "build", "start", "runtime", "env", "autoDeploy", "replicated", "balanced", "pipeline")
 
         /** Ports used by SpareStack and the catalog apps. */
-        private val RESERVED_PORTS = setOf(2019, 2283, 5432, 6379, 8022, 8080, 8081, 8090, 8091, 8096, 8123, 8800, 8801)
+        private val RESERVED_PORTS = setOf(2019, 2283, 5432, 6379, 8022, 8080, 8081, 8090, 8091, 8096, 8123, 8800, 8801,
+            // Loopback ports of apps behind their login gate (apps.json "gate").
+            13000, 18384)
     }
 }

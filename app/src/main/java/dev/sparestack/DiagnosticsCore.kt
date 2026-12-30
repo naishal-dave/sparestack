@@ -39,6 +39,8 @@ object DiagnosticsCore {
         val job: Job?,
         val modules: List<Module>,
         val solverLog: List<String> = emptyList(),
+        /** Root steps noted by [RootAuditCore]; empty unless root features were used. */
+        val rootLog: List<String> = emptyList(),
         /** Logs kept in memory only: the report then has no history from before the last start. */
         val memoryOnlyLogs: Boolean = false,
     )
@@ -59,14 +61,15 @@ object DiagnosticsCore {
     private val NAME_JOIN = Regex("""[_.\-]""")
 
     private const val VALUE = """"(?:[^"\\]|\\.)*"|'[^']*'|[^\s,;&)}\]"']+"""
-    private val KEY_VALUE = Regex("""(?<![\w.])(["']?)([A-Za-z_][\w.-]*)\1(\s*[:=]\s*)($VALUE)""")
+    private val KEY_VALUE = Regex("""(?<![\w.])(["']?)([A-Za-z_][\w.-]*)\1(\s*[=:]\s*)($VALUE)""")
     private val FLAG = Regex(
         """(?i)(--(?:[a-z0-9]+-)*(?:[a-z0-9]*(?:password|passwd|secret|token|apikey)|key|auth))(\s+|=)(?!-)($VALUE)""",
     )
-    private val WHOLE_LINE_HEADER = Regex("""(?i)(?<![\w.])((?:proxy-)?authorization|(?:set-)?cookie)(\s*[:=]\s*)(?!["'])(.+)$""")
+    private val WHOLE_LINE_HEADER = Regex("""(?i)(?<![\w.])((?:proxy-)?authorization|(?:set-)?cookie)(\s*[=:]\s*)(?!["'])(.+)$""")
     private val URL_USERINFO = Regex("""(?i)\b([a-z][a-z0-9+.-]*://)([^/\s:@]*):([^/\s@]+)@""")
     private val BEARER = Regex("""(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}""")
     private val TOKEN_SHAPES = listOf(
+        Regex("""\bhd[tm]_[A-Za-z0-9_-]{20,}"""),
         Regex("""\btskey-[A-Za-z0-9_-]+"""),
         Regex("""\beyJ[A-Za-z0-9_=-]{16,}(?:\.[A-Za-z0-9_=-]+){0,2}"""),
         Regex("""\bgh[pousr]_[A-Za-z0-9]{20,}"""),
@@ -80,7 +83,7 @@ object DiagnosticsCore {
     private val LOGIN_PAIR = Regex("""(?i)(\blogin:\s*\S+\s*/\s*).+$""")
 
     /** qBittorrent: "A temporary password is provided for this session: abc". */
-    private val TEMP_PASSWORD = Regex("""(?i)(temporary password[^:\n]*:\s*)\S+""")
+    private val TEMP_PASSWORD = Regex("""(?i)(temporary password[^\n:]*:\s*)\S+""")
 
     /** Media stack key list: "Prowlarr: <api key>". */
     private val ARR_KEY = Regex("""(?i)\b(prowlarr|radarr|sonarr|lidarr|readarr|bazarr|seerr):\s*[0-9A-Za-z+/=_-]{20,}""")
@@ -91,7 +94,8 @@ object DiagnosticsCore {
     const val EMAIL = "[email]"
     const val ID = "[id]"
     private val EMAIL_ADDRESS = Regex("""(?i)\b[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b""")
-    private val MAC = Regex("""(?i)(?<![\w:])(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}(?![\w:])""")
+    // "-" comes first in [-:] because Android's ICU engine reads "[:" as the start of a [:property:] set.
+    private val MAC = Regex("""(?i)(?<![\w:])(?:[0-9a-f]{2}[-:]){5}[0-9a-f]{2}(?![\w:])""")
     private val UUID = Regex("""(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b""")
     /** Tailscale node, disco and machine keys, stable node ids, and MagicDNS names (which carry the tailnet name). */
     private val TAILSCALE_KEY = Regex("""(?i)\b(nodekey|discokey|machinekey|nlpub|privkey|mkey|dkey|nkey):\[?[0-9a-z]+]?""")
@@ -257,6 +261,10 @@ object DiagnosticsCore {
         }
         section("Cloudflare solver log")
         tail(report.solverLog, MAX_SERVICE_LINES).mapTo(out) { "  $it" }
+        if (report.rootLog.isNotEmpty()) {
+            section("Root steps")
+            tail(report.rootLog, MAX_SERVICE_LINES).mapTo(out) { "  $it" }
+        }
         return capBytes(out, maxBytes)
     }
 

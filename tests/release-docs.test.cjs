@@ -145,21 +145,39 @@ test('the README and the website link to exactly the files a complete release mu
   }
 });
 
-test('the English site offers the APKs tracked by release automation', async () => {
+test('the Portuguese routes offer the APKs tracked by release automation', async () => {
   const {documented, expectedAssets, rewrite} = await load();
   const root = path.resolve(__dirname, '..');
   const version = documented(root);
-  const homepage = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
-  const faq = fs.readFileSync(path.join(root, 'site/faq/index.html'), 'utf8');
-  assert.match(homepage, /id="download"/);
-  assert.match(faq, /href="\/#download"/);
+  const homepage = fs.readFileSync(path.join(root, 'site/pt-br/index.html'), 'utf8');
+  const faq = fs.readFileSync(path.join(root, 'site/pt-br/faq/index.html'), 'utf8');
+  assert.match(homepage, /id="baixar"/);
+  assert.match(faq, /href="\/pt-br\/#baixar"/);
   assert.doesNotMatch(homepage + faq, /releases\/latest/);
   const apkLinks = text => [...text.matchAll(/releases\/download\/(v[^/]+)\/([^"\s<]+\.apk)/g)]
     .map(([, tag, apk]) => `${tag}/${apk}`).sort();
   const expectedLinks = name => expectedAssets(name).filter(asset => asset.endsWith('.apk'))
     .map(asset => `v${name}/${asset}`).sort();
   assert.deepEqual(apkLinks(homepage), expectedLinks(version.name));
-  const rewritten = rewrite('site/index.html', homepage, version.number, '1.2.3', '2026-12-02');
+  const rewritten = rewrite('site/pt-br/index.html', homepage, version.number, '1.2.3', '2026-12-02');
+  assert.deepEqual(apkLinks(rewritten), expectedLinks('1.2.3'));
+});
+
+test('the Russian routes offer the APKs tracked by release automation', async () => {
+  const {documented, expectedAssets, rewrite} = await load();
+  const root = path.resolve(__dirname, '..');
+  const version = documented(root);
+  const homepage = fs.readFileSync(path.join(root, 'site/ru/index.html'), 'utf8');
+  const faq = fs.readFileSync(path.join(root, 'site/ru/faq/index.html'), 'utf8');
+  assert.match(homepage, /id="skachat"/);
+  assert.match(faq, /href="\/ru\/#skachat"/);
+  assert.doesNotMatch(homepage + faq, /releases\/latest/);
+  const apkLinks = text => [...text.matchAll(/releases\/download\/(v[^/]+)\/([^"\s<]+\.apk)/g)]
+    .map(([, tag, apk]) => `${tag}/${apk}`).sort();
+  const expectedLinks = name => expectedAssets(name).filter(asset => asset.endsWith('.apk'))
+    .map(asset => `v${name}/${asset}`).sort();
+  assert.deepEqual(apkLinks(homepage), expectedLinks(version.name));
+  const rewritten = rewrite('site/ru/index.html', homepage, version.number, '1.2.3', '2026-12-02');
   assert.deepEqual(apkLinks(rewritten), expectedLinks('1.2.3'));
 });
 
@@ -245,7 +263,8 @@ test('the CLI --app bumps only the app version, with no GitHub lookup', t => {
   assert.match(f.read('tools/marketing/check-site.mjs'), /softwareVersion!=='0\.9\.6\.5-beta'/);
 });
 
-test('the docs bump refuses, with exit code 3 and no changes, until GitHub has every file', async t => {
+// The gh stand-in is a shell script on PATH; Windows can only run gh.exe there.
+test('the docs bump refuses, with exit code 3 and no changes, until GitHub has every file', {skip: process.platform === 'win32' && 'the fake gh CLI is a shell script, which Windows cannot run'}, async t => {
   const noRelease = cli(t, null);
   const r1 = noRelease.run(['0.9.6.6-beta']);
   assert.equal(r1.code, 3); assert.match(r1.out, /v0\.9\.6\.6-beta isn't complete yet/);
