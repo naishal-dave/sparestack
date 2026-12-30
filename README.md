@@ -14,7 +14,7 @@ The APK and desktop downloads require a SpareStack release. Until then, use the 
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[Website](https://sparestack.naishaldave.com/) · [Video guides](https://sparestack.naishaldave.com/guides/) · [Download 1.2.0](https://github.com/naishaldev/sparestack/releases/tag/v1.2.0) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/naishaldev/sparestack/issues/new/choose)**
+**[Website](https://sparestack.naishaldave.com/) · [Video guides](https://sparestack.naishaldave.com/guides/) · [Download 1.3](https://github.com/naishaldev/sparestack/releases/tag/v1.3) · [Desktop companion](#sparestack-desktop) · [Send feedback](https://github.com/naishaldev/sparestack/issues/new/choose)**
 
 That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. It can do more than
 hold a charge badly. **SpareStack turns an old Android phone into a self-hosted home server**:
@@ -98,24 +98,24 @@ release.
 
 ## Download
 
-SpareStack is **1.2.0**. Android 8.0+ is required. Use ARM64 for most modern phones;
+SpareStack is **1.3**. Android 8.0+ is required. Use ARM64 for most modern phones;
 Immich, Home Assistant and local llama.cpp need 64-bit; local llama.cpp also needs Android 10+. Per-ABI APKs are about 50 to 60 MB and the universal
 APK is larger. Apps and AI models download separately.
 
 | Phone | APK |
 |---|---|
-| Most phones, 64-bit ARM | [sparestack-1.2.0-arm64-v8a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-arm64-v8a.apk) |
-| Older 32-bit ARM phones | [sparestack-1.2.0-armeabi-v7a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-armeabi-v7a.apk) |
-| x86_64 emulators / compatible Chromebooks | [sparestack-1.2.0-x86_64.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-x86_64.apk) |
-| Not sure; larger download | [sparestack-1.2.0-universal.apk](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-1.2.0-universal.apk) |
+| Most phones, 64-bit ARM | [sparestack-1.3-arm64-v8a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-1.3-arm64-v8a.apk) |
+| Older 32-bit ARM phones | [sparestack-1.3-armeabi-v7a.apk](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-1.3-armeabi-v7a.apk) |
+| x86_64 emulators / compatible Chromebooks | [sparestack-1.3-x86_64.apk](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-1.3-x86_64.apk) |
+| Not sure; larger download | [sparestack-1.3-universal.apk](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-1.3-universal.apk) |
 
 Open the APK on the phone and allow installation from your browser or file manager, or run:
 
 ```sh
-adb install sparestack-1.2.0-arm64-v8a.apk
+adb install sparestack-1.3-arm64-v8a.apk
 ```
 
-Check APK downloads against [SHA256SUMS](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/SHA256SUMS).
+Check APK downloads against [SHA256SUMS](https://github.com/naishaldev/sparestack/releases/download/v1.3/SHA256SUMS).
 Signed releases install over earlier signed releases and keep your apps and data.
 **Updating SpareStack:** dashboard → Settings → App updates. Android may ask for confirmation
 on the phone. **Updating installed server apps:** use their Update button in Apps or Modules.
@@ -128,10 +128,10 @@ it opens a local control page at `http://127.0.0.1:8891`.
 
 | Computer | 0.9.6 or newer download |
 |---|---|
-| Linux x86_64 | [sparestack-desktop-v1.2.0-linux-x86_64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-x86_64.tar.gz) |
-| Linux ARM64 | [sparestack-desktop-v1.2.0-linux-aarch64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-linux-aarch64.tar.gz) |
-| Windows x86_64 | [sparestack-desktop-v1.2.0-windows-x86_64.zip](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-windows-x86_64.zip) |
-| macOS Intel + Apple Silicon | [sparestack-desktop-v1.2.0-macos-universal.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.2.0/sparestack-desktop-v1.2.0-macos-universal.tar.gz) |
+| Linux x86_64 | [sparestack-desktop-v1.3-linux-x86_64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-linux-x86_64.tar.gz) |
+| Linux ARM64 | [sparestack-desktop-v1.3-linux-aarch64.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-linux-aarch64.tar.gz) |
+| Windows x86_64 | [sparestack-desktop-v1.3-windows-x86_64.zip](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-windows-x86_64.zip) |
+| macOS Intel + Apple Silicon | [sparestack-desktop-v1.3-macos-universal.tar.gz](https://github.com/naishaldev/sparestack/releases/download/v1.3/sparestack-desktop-v1.3-macos-universal.tar.gz) |
 
 [All releases](https://github.com/naishaldev/sparestack/releases) ·
 [Desktop setup and permissions](desktop/README.md) ·
@@ -737,7 +737,7 @@ To enable dashboard downloads and update checks in a local build, pass `-Pspares
 On Windows, `tools/dev.ps1` selects already-installed project-local tools. Native build scripts accept ABI
 arguments, for example `native/build-ffmpeg.sh arm64-v8a`. To sign with your own key, copy
 `keystore.properties.example` to `keystore.properties`; otherwise local builds use the debug
-key and cannot update an official signed release. CI tags such as `v1.2.0` publish signed
+key and cannot update an official signed release. CI tags such as `v1.3` publish signed
 APKs and runtime archives; the Desktop workflow publishes the companion archives.
 
 **Releasing:** download links must never point at files that don't exist yet, so the docs move
